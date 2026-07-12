@@ -8,10 +8,6 @@ on:
   workflow_dispatch:
     # allow direct call to support testing updates to disposition DB
     inputs:
-      db_ref:
-        description: 'The branch, tag or SHA to get DB from'
-        default: ipldt
-        type: string
       output_prefix:
         description: 'Prefix to add to output artifacts'
         required: false
@@ -22,13 +18,14 @@ on:
         required: false
         default: ''
         type: string
+      force_restricted:
+        description: 'Run scan with restricted API dispositions'
+        required: false
+        default: false
+        type: boolean
 
   workflow_call:
     inputs:
-      db_ref:
-        description: 'The branch, tag or SHA to get DB from'
-        required: false
-        type: string
       output_prefix:
         description: 'Prefix to add to output artifacts'
         required: false
@@ -39,9 +36,12 @@ on:
         required: false
         type: string
 
+# yamllint disable rule:line-length
 jobs:
   scan:
     runs-on: [self-hosted, Linux, docker]
+    env:
+      IS_RESTRICTED: ${{ inputs.force_restricted || startsWith(github.base_ref, 'restricted/') || startsWith(github.ref_name, 'restricted/') }}
     steps:
 
       - name: Cleanup workspace
@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: db
-          ref: ${{ inputs.db_ref || 'ipldt' }}
+          ref: ipldt
 
       - name: Package Source
         run: |
@@ -75,7 +75,8 @@ jobs:
           popd
 
       - name: Scan source in container
-        continue-on-error: false
+        id: scan
+        continue-on-error: ${{ env.IS_RESTRICTED == 'true' }}
         run: |
           cat <<'EOL' > action.sh
           #!/bin/bash
@@ -105,12 +106,58 @@ jobs:
           vpl_ipldt:ubuntu ./action.sh
           mv _logs/ipldt.txt _logs/ip-leak-scan/ipldt_results.txt
 
+      - name: Checkout Restricted Dispositions
+        if: env.IS_RESTRICTED == 'true'
+        uses: actions/checkout@v4
+        with:
+          path: db-restricted
+          ref: ipldt-restricted
+
+      - name: Scan source in container (restricted)
+        if: env.IS_RESTRICTED == 'true'
+        continue-on-error: false
+        run: |
+          cat <<'EOL' > action-restricted.sh
+          #!/bin/bash
+          set -x
+          set +o errexit
+          set -o pipefail
+          /opt/ipldt3_lin_intel64/ipldt3_lin_intel64 \
+              -i source.zip \
+              -c 37 \
+              --usedb db-restricted/ipldt_results.ip.db \
+              --usedb db-restricted/ipldt_results.ipevt.db \
+              --usedb db-restricted/ipldt_results.tm.db \
+              -s db-restricted/stringfile.yaml.0 \
+              --db-rel-path \
+              --gendb _logs/ip-leak-scan-restricted/hits-linux.db \
+              --r-overwrite \
+              --r _logs/ip-leak-scan-restricted \
+              | tee _logs/ipldt-restricted.txt
+          ret=$?
+          set +o pipefail
+          exit $ret
+          EOL
+          chmod +x action-restricted.sh
+
+          mkdir -p _logs/ip-leak-scan-restricted
+          docker run --rm -v $PWD:/working -w /working \
+          vpl_ipldt:ubuntu ./action-restricted.sh
+          mv _logs/ipldt-restricted.txt _logs/ip-leak-scan-restricted/ipldt_results.txt
+
       - name: Report
         if: success() || failure()
         run: |
+            echo '## Standard Scan' >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
             cat _logs/ip-leak-scan/ipldt_results.txt >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
+            if [[ "${{ env.IS_RESTRICTED }}" == "true" ]]; then
+              echo '## Restricted Scan' >> $GITHUB_STEP_SUMMARY
+              echo '```' >> $GITHUB_STEP_SUMMARY
+              cat _logs/ip-leak-scan-restricted/ipldt_results.txt >> $GITHUB_STEP_SUMMARY
+              echo '```' >> $GITHUB_STEP_SUMMARY
+            fi
 
       - name: Record Artifacts
         uses: actions/upload-artifact@v4
@@ -118,6 +165,13 @@ jobs:
         with:
           name: ${{ inputs.output_prefix }}ip-leak-scan
           path: _logs/ip-leak-scan
+
+      - name: Record Restricted Artifacts
+        uses: actions/upload-artifact@v4
+        if: (success() || failure()) && env.IS_RESTRICTED == 'true'
+        with:
+          name: ${{ inputs.output_prefix }}ip-leak-scan-restricted
+          path: _logs/ip-leak-scan-restricted
 
       - name: Cleanup workspace
         run: sudo rm -rf ..?* .[!.]* *
