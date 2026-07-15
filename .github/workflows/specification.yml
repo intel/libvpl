@@ -15,6 +15,7 @@ on:
     branches:
       - 'main'
       - 'specification/*'
+      - 'restricted/*'
   # Run on user request
   workflow_dispatch:
     inputs:
@@ -23,6 +24,7 @@ on:
         required: false
         type: string
 
+# yamllint disable rule:line-length
 jobs:
   linux_check_structure_pack:
     name: Linux Check Structure Pack
@@ -438,6 +440,7 @@ jobs:
     outputs:
       branch_name: ${{ steps.get_branch_name.outputs.branch_name }}
       is_spec_branch: ${{ steps.get_branch_name.outputs.is_spec_branch}}
+      is_restricted_branch: ${{ steps.get_branch_name.outputs.is_restricted_branch}}
     steps:
       - name: Parse name
         id: get_branch_name
@@ -449,12 +452,22 @@ jobs:
               base_name="${GITHUB_REF#refs/heads/specification/*}"
               echo "branch_name=$base_name" >> $GITHUB_OUTPUT
               echo "is_spec_branch=true" >> $GITHUB_OUTPUT
+              echo "is_restricted_branch=false" >> $GITHUB_OUTPUT
+          elif [[ ${{ github.ref }} \
+          =~ ^refs/heads/restricted/v[0-9]+\.[0-9]+$ ]]; then
+              echo "Restricted branch matched"
+              echo "${GITHUB_REF#refs/heads/restricted/*}"
+              base_name="${GITHUB_REF#refs/heads/restricted/*}"
+              echo "branch_name=$base_name" >> $GITHUB_OUTPUT
+              echo "is_spec_branch=false" >> $GITHUB_OUTPUT
+              echo "is_restricted_branch=true" >> $GITHUB_OUTPUT
           else
               echo "Specification branch not matched"
               echo "${GITHUB_REF#refs/heads/*}"
               base_name="${GITHUB_REF#refs/heads/*}"
               echo "branch_name=$base_name" >> $GITHUB_OUTPUT
               echo "is_spec_branch=false" >> $GITHUB_OUTPUT
+              echo "is_restricted_branch=false" >> $GITHUB_OUTPUT
           fi
 
   pages:
@@ -468,6 +481,7 @@ jobs:
     if: >
       github.ref == 'refs/heads/main'
       || needs.get_branch_basename.outputs.is_spec_branch == 'true'
+      || needs.get_branch_basename.outputs.is_restricted_branch == 'true'
     runs-on: [self-hosted, linux]
     steps:
       - name: Download HTML
@@ -495,5 +509,15 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public
           destination_dir: ${{needs.get_branch_basename.outputs.branch_name}}
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+      - name: Deploy to restricted version subdirectory
+        if: (needs.get_branch_basename.outputs.is_restricted_branch == 'true')
+        uses:
+          intel-innersource/frameworks.actions.thirdparty.actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          destination_dir: ${{needs.get_branch_basename.outputs.branch_name}}_restricted
           user_name: 'github-actions[bot]'
           user_email: 'github-actions[bot]@users.noreply.github.com'
