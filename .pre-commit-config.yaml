@@ -15,6 +15,10 @@ repos:
       - id: check-yaml
         additional_dependencies:
           - "ruamel.yaml==0.18.7"
+      - id: trailing-whitespace
+        name: "Check trailing whitespace"
+        files: \.(h|hh|hpp|hxx|c|cc|cpp|cxx)$
+        exclude: ^api/vpl/
   - repo: https://github.com/google/yapf
     rev: v0.40.2
     hooks:
