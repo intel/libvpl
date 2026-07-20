@@ -51,7 +51,7 @@ static const PropQueryTest propQueryTests[] = {
     { QUERY_ALL, {}, 0,         {}, 0,         {}, },    // 1 - dec:all
     { 0,         {}, QUERY_ALL, {}, 0,         {}, },    // 2 - enc:all
     { 0,         {}, 0,         {}, QUERY_ALL, {}, },    // 3 - vpp:all
-    
+
     { QUERY_ALL, {}, QUERY_ALL, {}, 0,         {}, },    // 4 - dec:all + enc:all
     { QUERY_ALL, {}, 0,         {}, QUERY_ALL, {}, },    // 5 - dec:all + vpp:all
     { 0,         {}, QUERY_ALL, {}, QUERY_ALL, {}, },    // 6 - enc:all + vpp:all
@@ -59,22 +59,22 @@ static const PropQueryTest propQueryTests[] = {
 
     {   // 8 - dec:mpeg2
         1, {MFX_CODEC_MPEG2},
-        0, {}, 
+        0, {},
         0, {},
     },
     {   // 9 - enc:avc
         0, {},
-        1, {MFX_CODEC_AVC}, 
+        1, {MFX_CODEC_AVC},
         0, {},
     },
     {   // 10 - dec:mpeg2 + enc:avc
         1, {MFX_CODEC_MPEG2},
-        1, {MFX_CODEC_AVC}, 
+        1, {MFX_CODEC_AVC},
         0, {},
     },
     {   // 11 - dec:mpeg2 + dec:av1 + enc:avc
         2, {MFX_CODEC_MPEG2, MFX_CODEC_AV1},
-        1, {MFX_CODEC_AVC}, 
+        1, {MFX_CODEC_AVC},
         0, {},
     },
     {   // 12 - vpp:deint
@@ -84,26 +84,26 @@ static const PropQueryTest propQueryTests[] = {
     },
     {   // 13 - dec:mpeg2 + vpp:deint
         1, {MFX_CODEC_MPEG2},
-        0, {}, 
+        0, {},
         1, {MFX_EXTBUFF_VPP_DEINTERLACING},
     },
     {   // 14 - dec:mpeg2 + enc:avc + vpp:deint
         1, {MFX_CODEC_MPEG2},
-        1, {MFX_CODEC_AVC}, 
+        1, {MFX_CODEC_AVC},
         1, {MFX_EXTBUFF_VPP_DEINTERLACING},
     },
     {   // 15 - dec:mpeg2 + vpp:deint + vpp:csc
         1, {MFX_CODEC_MPEG2},
-        0, {}, 
+        0, {},
         2, {MFX_EXTBUFF_VPP_DEINTERLACING, MFX_EXTBUFF_VPP_COLOR_CONVERSION},
     },
     {   // 16 - dec:mpeg2 + enc:all + vpp:csc
         1, {MFX_CODEC_MPEG2},
-        QUERY_ALL, {}, 
+        QUERY_ALL, {},
         1, {MFX_EXTBUFF_VPP_COLOR_CONVERSION},
     },
     {   // 17 - dec:all + enc:hevc
-        QUERY_ALL, {}, 
+        QUERY_ALL, {},
         1, {MFX_CODEC_HEVC},
         0, {},
     },

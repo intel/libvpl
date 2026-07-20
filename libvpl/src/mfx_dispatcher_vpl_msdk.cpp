@@ -108,7 +108,7 @@ static const mfxExtThreadsParam extThreadParam = {
     {},
 };
 
-static const mfxExtBuffer* extParams[1] = { 
+static const mfxExtBuffer* extParams[1] = {
     (mfxExtBuffer *)&extThreadParam,
 };
 #endif

@@ -482,14 +482,14 @@ static const mfxExtendedDeviceId minExtDeviceID = {
 
     0x8086,         // VendorID
     0x1595,         // DeviceID
-    
+
     1,              // PCIDomain
     3,              // PCIBus
     7,              // PCIDevice
     9,              // PCIFunction
-    
+
     { 0x4f, 0x59, 0x2e, 0xa1, 0x33, 0x78, 0xdb, 0x29 }, // DeviceLUID
-    
+
     0x0000AEAE,     // LUIDDeviceNodeMask
     1,              // LUIDValid
 
