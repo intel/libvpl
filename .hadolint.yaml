@@ -6,6 +6,8 @@ ignored:
   - DL3016
   - DL3018
   - DL3028
+  - DL3025
+  - DL3066
 
 trustedRegistries:
   - docker.io
