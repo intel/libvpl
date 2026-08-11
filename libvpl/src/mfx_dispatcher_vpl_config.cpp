@@ -1308,7 +1308,7 @@ mfxStatus ConfigCtxVPL::CheckPropsExtDevID(const mfxVariant cfgPropsAll[],
 
     // check DRMPrimaryNodeNum
     if (cfgPropsAll[ePropExtDev_DRMPrimaryNodeNum].Type != MFX_VARIANT_TYPE_UNSET) {
-        if (libImplExtDevID->DRMRenderNodeNum != 0x7FFFFFFF) {
+        if (libImplExtDevID->DRMPrimaryNodeNum != 0x7FFFFFFF) {
             CHECK_PROP(ePropExtDev_DRMPrimaryNodeNum, U32, libImplExtDevID->DRMPrimaryNodeNum);
         }
         else {
