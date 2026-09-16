@@ -34,6 +34,7 @@ jobs:
     uses: ./.github/workflows/lint.yml
     with:
       docker_opts: ${{ inputs.docker_opts }}
+    secrets: inherit
 
   scorecard:
     if: true

@@ -41,11 +41,16 @@ jobs:
           "source/.github/workflows/lint"
 
       - name: Lint source in container
+        env:
+          GH_TOKEN: ${{ secrets.TOOLS_REPO_TOKEN }}
         run: |
           cat <<'EOL' > lint.sh
           #!/bin/bash
           set -x
           set -o pipefail
+          git config --global \
+          url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf \
+          "https://github.com/"
           source/script/test lint | tee lint.log
           ret=$?
           set +o pipefail
@@ -54,6 +59,7 @@ jobs:
           chmod +x lint.sh
 
           docker run --rm -v $(pwd):/tmp/work -w /tmp/work \
+          -e GH_TOKEN \
           vpl_lint:ubuntu ./lint.sh
 
       - name: Report

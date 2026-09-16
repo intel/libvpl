@@ -28,6 +28,7 @@ jobs:
   lint:
     if: 'github.event.pull_request.draft'
     uses: ./.github/workflows/lint.yml
+    secrets: inherit
 
   hadolint:
     if: 'github.event.pull_request.draft'
