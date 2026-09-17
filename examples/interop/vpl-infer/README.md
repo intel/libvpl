@@ -174,12 +174,6 @@ This can be set up on a Ubuntu or Windows system.
     .\vpl-infer -i cars_320x240.h265 -m vehicle-detection-0200.xml -legacy
     ```
 
-> [!NOTE]
->
-> Building this example in debug mode is not currently supported. The model will
-> fail to load if built in debug mode.
-
-
 ### Example of Output
 
 This is the output from Linux, but the test result will be similar to Windows:
