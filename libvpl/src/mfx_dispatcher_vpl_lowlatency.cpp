@@ -43,7 +43,7 @@ static const CHAR_TYPE *libNameMSDK = LIB_MSDK;
 static const char *reqFuncVPL  = "MFXInitialize";
 static const char *reqFuncMSDK = "MFXInitEx";
 
-LibInfo *LoaderCtxVPL::AddSingleLibrary(STRING_TYPE libPath, LibType libType) {
+LibInfo *LoaderCtxVPL::AddSingleLibrary(const STRING_TYPE &libPath, LibType libType) {
     LibInfo *libInfo = nullptr;
 
 #if defined(_WIN32) || defined(_WIN64)

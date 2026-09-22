@@ -350,7 +350,7 @@ private:
     static mfxStatus CheckPropsVPP(const mfxVariant cfgPropsAll[],
                                    std::list<VPPConfig> vppConfigList);
 
-    static mfxStatus CheckPropString(const mfxChar *implString, const std::string filtString);
+    static mfxStatus CheckPropString(const mfxChar *implString, const std::string &filtString);
 
     static mfxStatus CheckPropsExtDevID(const mfxVariant cfgPropsAll[],
                                         const mfxExtendedDeviceId *libImplExtDevID);
@@ -414,13 +414,13 @@ public:
 
     // public function to be called the dispatcher
     // do not allocate any new memory here, so no need for a matching Release functions
-    mfxStatus QueryMSDKCaps(STRING_TYPE libNameFull,
+    mfxStatus QueryMSDKCaps(const STRING_TYPE &libNameFull,
                             mfxImplDescription **implDesc,
                             mfxImplementedFunctions **implFuncs,
                             mfxU32 adapterID,
                             bool bSkipD3D9Check);
 
-    static mfxStatus QueryAPIVersion(STRING_TYPE libNameFull, mfxVersion *msdkVersion);
+    static mfxStatus QueryAPIVersion(const STRING_TYPE &libNameFull, mfxVersion *msdkVersion);
 
     static mfxStatus QueryExtDeviceID(mfxExtendedDeviceId *extDeviceID,
                                       mfxU32 adapterID,
@@ -438,7 +438,7 @@ public:
 private:
     // session management
     mfxStatus OpenSession(mfxSession *session,
-                          STRING_TYPE libNameFull,
+                          const STRING_TYPE &libNameFull,
                           mfxAccelerationMode accelMode,
                           mfxIMPL hwImpl);
     void CloseSession(mfxSession *session);
@@ -446,7 +446,9 @@ private:
     // utility functions
     static mfxAccelerationMode CvtAccelType(mfxIMPL implType, mfxIMPL implMethod);
     static mfxStatus GetDefaultAccelType(mfxU32 adapterID, mfxIMPL *implDefault, mfxU64 *luid);
-    static mfxStatus CheckD3D9Support(mfxU64 luid, STRING_TYPE libNameFull, mfxIMPL *implD3D9);
+    static mfxStatus CheckD3D9Support(mfxU64 luid,
+                                      const STRING_TYPE &libNameFull,
+                                      mfxIMPL *implD3D9);
     static mfxStatus GetRenderNodeDescription(mfxU32 adapterID, mfxU32 &vendorID, mfxU16 &deviceID);
 
     // internal state variables
@@ -628,7 +630,7 @@ private:
     mfxU32 ParseEnvSearchPaths(const CHAR_TYPE *envVarName, std::list<STRING_TYPE> &searchDirs);
     mfxU32 ParseLegacySearchPaths(std::list<STRING_TYPE> &searchDirs);
 
-    mfxStatus SearchDirForLibs(STRING_TYPE searchDir,
+    mfxStatus SearchDirForLibs(const STRING_TYPE &searchDir,
                                std::list<LibInfo *> &libInfoList,
                                mfxU32 priority,
                                bool bLoadVPLOnly = false);
@@ -644,7 +646,7 @@ private:
     mfxStatus LoadLibsFromSystemDir(LibType libType);
     mfxStatus LoadLibsFromMultipleDirs(LibType libType);
 
-    LibInfo *AddSingleLibrary(STRING_TYPE libPath, LibType libType);
+    LibInfo *AddSingleLibrary(const STRING_TYPE &libPath, LibType libType);
     mfxStatus QuerySessionLowLatency(LibInfo *libInfo, mfxU32 adapterID, mfxVersion *ver);
 
     std::list<LibInfo *> m_libInfoList;

@@ -130,7 +130,7 @@ LoaderCtxMSDK::LoaderCtxMSDK()
 LoaderCtxMSDK::~LoaderCtxMSDK() {}
 
 mfxStatus LoaderCtxMSDK::OpenSession(mfxSession *session,
-                                     STRING_TYPE libNameFull,
+                                     const STRING_TYPE &libNameFull,
                                      mfxAccelerationMode accelMode,
                                      mfxIMPL hwImpl) {
     // require API 1.0 or later (both MFXInit and MFXInitEx supported)
@@ -209,7 +209,7 @@ mfxStatus LoaderCtxMSDK::GetDefaultAccelType(mfxU32 adapterID, mfxIMPL *implDefa
 #endif
 }
 
-mfxStatus LoaderCtxMSDK::QueryAPIVersion(STRING_TYPE libNameFull, mfxVersion *msdkVersion) {
+mfxStatus LoaderCtxMSDK::QueryAPIVersion(const STRING_TYPE &libNameFull, mfxVersion *msdkVersion) {
     mfxStatus sts;
     mfxSession session = nullptr;
 
@@ -263,7 +263,7 @@ mfxStatus LoaderCtxMSDK::QueryAPIVersion(STRING_TYPE libNameFull, mfxVersion *ms
     return MFX_ERR_UNSUPPORTED;
 }
 
-mfxStatus LoaderCtxMSDK::QueryMSDKCaps(STRING_TYPE libNameFull,
+mfxStatus LoaderCtxMSDK::QueryMSDKCaps(const STRING_TYPE &libNameFull,
                                        mfxImplDescription **implDesc,
                                        mfxImplementedFunctions **implFuncs,
                                        mfxU32 adapterID,
@@ -429,7 +429,9 @@ mfxStatus LoaderCtxMSDK::QueryMSDKCaps(STRING_TYPE libNameFull,
     return MFX_ERR_NONE;
 }
 
-mfxStatus LoaderCtxMSDK::CheckD3D9Support(mfxU64 luid, STRING_TYPE libNameFull, mfxIMPL *implD3D9) {
+mfxStatus LoaderCtxMSDK::CheckD3D9Support(mfxU64 luid,
+                                          const STRING_TYPE &libNameFull,
+                                          mfxIMPL *implD3D9) {
 #if defined(_WIN32) || defined(_WIN64)
     mfxU32 VendorID = 0, DeviceID = 0;
     mfxIMPL implTest = MFX_IMPL_VIA_D3D9;

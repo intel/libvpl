@@ -1365,7 +1365,7 @@ mfxStatus ConfigCtxVPL::CheckPropsSurface(const mfxVariant cfgPropsAll[],
 // implString = string from implDesc - one or more comma-separated tokens
 // filtString = string user is looking for - one or more comma-separated tokens
 // we parse filtString into tokens, then check if all of them are present in implString
-mfxStatus ConfigCtxVPL::CheckPropString(const mfxChar *implString, const std::string filtString) {
+mfxStatus ConfigCtxVPL::CheckPropString(const mfxChar *implString, const std::string &filtString) {
     std::list<std::string> tokenString;
     std::string s;
 

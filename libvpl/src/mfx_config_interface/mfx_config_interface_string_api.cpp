@@ -294,7 +294,7 @@ struct value_converter<VType, typename std::enable_if<std::is_floating_point<VTy
 
 template <typename VType>
 struct value_converter<VType, typename std::enable_if<std::is_enum<VType>::value>::type> {
-    static mfxStatus str_to_value(std::string value, VType &t) {
+    static mfxStatus str_to_value(const std::string &value, VType &t) {
         int v            = 0;
         mfxStatus result = value_converter<int>::str_to_value(value, v);
         if (result != MFX_ERR_NONE) {

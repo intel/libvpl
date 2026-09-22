@@ -155,7 +155,7 @@ mfxU32 LoaderCtxVPL::ParseEnvSearchPaths(const CHAR_TYPE *envVarName,
 
 #define NUM_LIB_PREFIXES 3
 
-mfxStatus LoaderCtxVPL::SearchDirForLibs(STRING_TYPE searchDir,
+mfxStatus LoaderCtxVPL::SearchDirForLibs(const STRING_TYPE &searchDir,
                                          std::list<LibInfo *> &libInfoList,
                                          mfxU32 priority,
                                          bool bLoadVPLOnly) {
