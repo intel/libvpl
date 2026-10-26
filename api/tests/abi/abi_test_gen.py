@@ -26,15 +26,23 @@ ignore_list = [
 structures = {}
 
 
-def find_structs(node, mfxStruct):
-    """Find structures in the headers"""
-    if node.kind == clang.cindex.CursorKind.TYPEDEF_DECL:
+def declared_in(node, header):
+    """True if the node is declared in the header itself, not in an include"""
+    loc_file = node.location.file
+    return loc_file is not None and os.path.realpath(
+        loc_file.name) == os.path.realpath(header)
+
+
+def find_structs(node, mfxStruct, header):
+    """Find structures declared in the header (not in headers it includes)"""
+    if node.kind == clang.cindex.CursorKind.TYPEDEF_DECL and declared_in(
+            node, header):
         sp = node.underlying_typedef_type.spelling
         if sp.startswith(
                 "struct"
         ):  # this is trick. Don't know right way to associate typedef with referenced node
             structures[node.displayname] = node.displayname
-        if mfxStruct in sp:
+        if node.displayname == mfxStruct:
             # print(type(node))
             # print(node.underlying_typedef_type.kind)
             fields = []
@@ -65,7 +73,7 @@ def find_structs(node, mfxStruct):
             sys.exit(0)
     # Recurse for children of this node
     for c in node.get_children():
-        find_structs(c, mfxStruct)
+        find_structs(c, mfxStruct, header)
 
 
 parser = argparse.ArgumentParser(
@@ -80,7 +88,7 @@ for filename in glob.glob(os.path.join(args.ifolder, '*.h')):
     print("Parsing of " + filename)
     index = clang.cindex.Index.create()
     tu = index.parse(filename, ["-DONEVPL_EXPERIMENTAL"])
-    find_structs(tu.cursor, args.structure)
+    find_structs(tu.cursor, args.structure, filename)
 
 print("Structure definition wasn't located: " + args.structure)
 sys.exit(-1)

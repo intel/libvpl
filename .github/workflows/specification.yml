@@ -26,8 +26,26 @@ on:
 
 # yamllint disable rule:line-length
 jobs:
+  # true when this branch carries the restricted API; the restricted steps
+  # in the jobs below run only then
+  restricted_present:
+    name: Detect restricted API
+    runs-on: [self-hosted, linux]
+    outputs:
+      present: ${{ steps.detect.outputs.present }}
+    steps:
+      - name: Cleanup workspace (Linux)
+        if: always() && runner.os == 'Linux'
+        run: sudo rm -rf ..?* .[!.]* *
+      - name: Checkout source
+        uses: actions/checkout@v3
+      - name: Detect
+        id: detect
+        run: echo "present=${{ hashFiles('api/vpl/restricted/*.h') != '' }}" >> $GITHUB_OUTPUT
+
   linux_check_structure_pack:
     name: Linux Check Structure Pack
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -37,9 +55,13 @@ jobs:
         uses: actions/checkout@v3
       - name: Run check
         run: python3 ./api/tests/abi/check_pack.py -i ./api/vpl
+      - name: Run restricted check
+        if: needs.restricted_present.outputs.present == 'true'
+        run: python3 ./api/tests/abi/check_pack.py -i ./api/vpl/restricted
 
   linux_missed_tests:
     name: Linux Missed tests
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -60,9 +82,20 @@ jobs:
           clang_img python3 api/tests/abi/check_missing_structs.py
           -i api/vpl
           -t api/tests/abi/mfx_static_assert_structs.cpp
+      - name: Docker run restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          clang_img python3 api/tests/abi/check_missing_structs.py
+          -i api/vpl/restricted
+          -t api/tests/abi/mfx_static_assert_structs.cpp
+          -t 'api/vpl/restricted/tests/abi/*.cpp'
 
   linux_compile_c:
     name: Linux Compile C
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -83,9 +116,25 @@ jobs:
           --volume=$(pwd):/data
           --user $(id -u):$(id -g)
           gcc_img gcc -I./api/vpl ./api/tests/compile_headers/test.c
+      - name: Docker run restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          gcc_img gcc -I./api/vpl -include restricted/mfxrestricted.h
+          ./api/tests/compile_headers/test.c
+      - name: Docker run restricted header subsets
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          gcc_img python3 api/vpl/restricted/tests/check_restricted.py subsets
 
   linux_compile_c_exp:
     name: Linux Compile C Experimental
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -108,9 +157,20 @@ jobs:
           gcc_img gcc -I./api/vpl -DONEVPL_EXPERIMENTAL
           ./api/tests/compile_headers/test.c
           -o ./api/tests/abi/abi_test
+      - name: Docker run restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          gcc_img gcc -I./api/vpl -DONEVPL_EXPERIMENTAL
+          -include restricted/mfxrestricted.h
+          ./api/tests/compile_headers/test.c
+          -o ./api/tests/abi/abi_test
 
   linux_compile_cpp:
     name: Linux Compile C++
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -131,9 +191,18 @@ jobs:
           --volume=$(pwd):/data
           --user $(id -u):$(id -g)
           gcc_img gcc -I./api/vpl ./api/tests/compile_headers/test.cpp
+      - name: Docker run restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          gcc_img gcc -I./api/vpl -include restricted/mfxrestricted.h
+          ./api/tests/compile_headers/test.cpp
 
   linux_compile_cpp_exp:
     name: Linux Compile C++ Experimental
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -155,9 +224,19 @@ jobs:
           --user $(id -u):$(id -g)
           gcc_img gcc -I./api/vpl -DONEVPL_EXPERIMENTAL
           ./api/tests/compile_headers/test.cpp
+      - name: Docker run restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          gcc_img gcc -I./api/vpl -DONEVPL_EXPERIMENTAL
+          -include restricted/mfxrestricted.h
+          ./api/tests/compile_headers/test.cpp
 
   linux_compile_abi_64:
     name: Linux Static Assert Test
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -179,9 +258,17 @@ jobs:
           ./api/tests/abi/mfx_static_assert_structs.cpp
       - name: Execute
         run: ./a.out
+      - name: Docker run restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          gcc_img python3 api/vpl/restricted/tests/check_restricted.py abi
 
   linux_compile_abi_64_exp:
     name: Linux Static Assert Test Experimental
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -206,6 +293,7 @@ jobs:
 
   linux_compile_snippets_c:
     name: Linux Compile Snippets C
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -239,9 +327,17 @@ jobs:
           ./doc/spec/source/snippets/prg_decoding_vpp.c
           ./doc/spec/source/snippets/prg_disp.c
           -ldl -lva -lva-drm
+      - name: Docker run restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          docker run --rm
+          --volume=$(pwd):/data
+          --user $(id -u):$(id -g)
+          gcc_img python3 api/vpl/restricted/tests/check_restricted.py snippets
 
   linux_compile_snippets_cpp:
     name: Linux Compile Snippets C++
+    needs: restricted_present
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -270,6 +366,7 @@ jobs:
 
   windows_compile_c:
     name: Windows Compile C
+    needs: restricted_present
     runs-on: [self-hosted, windows]
     steps:
       - name: Cleanup workspace (Windows)
@@ -284,9 +381,21 @@ jobs:
           cl.exe /EHsc /I .\api\vpl
           /D ONEVPL_EXPERIMENTAL
           .\api\tests\compile_headers\test.c
+      - name: Build restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          cl.exe /EHsc /I .\api\vpl /FI restricted\mfxrestricted.h
+          .\api\tests\compile_headers\test.c
+      - name: Build restricted (experimental)
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          cl.exe /EHsc /I .\api\vpl
+          /D ONEVPL_EXPERIMENTAL /FI restricted\mfxrestricted.h
+          .\api\tests\compile_headers\test.c
 
   windows_compile_cpp:
     name: Windows Compile CPP
+    needs: restricted_present
     runs-on: [self-hosted, windows]
     steps:
       - name: Cleanup workspace (Windows)
@@ -301,36 +410,32 @@ jobs:
           cl.exe /EHsc /I .\api\vpl
           /D ONEVPL_EXPERIMENTAL
           .\api\tests\compile_headers\test.cpp
-
-  windows_compile_abi_64:
-    name: Windows Static Assert Test (64-bit)
-    runs-on: [self-hosted, windows]
-    steps:
-      - name: Cleanup workspace (Windows)
-        if: always() && runner.os == 'Windows'
-        run: Remove-Item -Recurse -Force .\*
-      - name: Checkout source code
-        uses: actions/checkout@v1
-      - name: Setup VisualStudio build enviroment
-        uses: intel-innersource/frameworks.actions.thirdparty.msvc-dev-cmd@v1
-      - name: Build with experimental (x64)
+      - name: Build restricted
+        if: needs.restricted_present.outputs.present == 'true'
+        run: >
+          cl.exe /EHsc /I .\api\vpl /FI restricted\mfxrestricted.h
+          .\api\tests\compile_headers\test.cpp
+      - name: Build restricted (experimental)
+        if: needs.restricted_present.outputs.present == 'true'
         run: >
           cl.exe /EHsc /I .\api\vpl
-          /D ONEVPL_EXPERIMENTAL /D _x86_64
-          .\api\tests\abi\mfx_static_assert_structs.cpp
-      - name: Execute
-        run: .\mfx_static_assert_structs.exe
-      - name: Build without experimental (x64)
-        run: >
-          cl.exe /EHsc /I .\api\vpl
-          /D _x86_64
-          .\api\tests\abi\mfx_static_assert_structs.cpp
-      - name: Execute
-        run: .\mfx_static_assert_structs.exe
+          /D ONEVPL_EXPERIMENTAL /FI restricted\mfxrestricted.h
+          .\api\tests\compile_headers\test.cpp
 
-  windows_compile_abi_32:
-    name: Windows Static Assert Test (32-bit)
+  windows_compile_abi:
+    name: Windows Static Assert Test (${{ matrix.bits }}-bit)
+    needs: restricted_present
     runs-on: [self-hosted, windows]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - bits: 64
+            arch: x64
+            define: _x86_64
+          - bits: 32
+            arch: x86
+            define: _x86
     steps:
       - name: Cleanup workspace (Windows)
         if: always() && runner.os == 'Windows'
@@ -340,20 +445,38 @@ jobs:
       - name: Setup VisualStudio build enviroment
         uses: intel-innersource/frameworks.actions.thirdparty.msvc-dev-cmd@v1
         with:
-          arch: x86
-      - name: Build with experimental (x86)
+          arch: ${{ matrix.arch }}
+      - name: Build with experimental
         run: >
-          cl.exe /EHsc /I .\api\vpl /D _x86
+          cl.exe /EHsc /I .\api\vpl /D ${{ matrix.define }}
           /D ONEVPL_EXPERIMENTAL
           .\api\tests\abi\mfx_static_assert_structs.cpp
       - name: Execute
         run: .\mfx_static_assert_structs.exe
-      - name: Build without experimental (x86)
+      - name: Build without experimental
         run: >
-          cl.exe /EHsc /I .\api\vpl /D _x86
+          cl.exe /EHsc /I .\api\vpl /D ${{ matrix.define }}
           .\api\tests\abi\mfx_static_assert_structs.cpp
       - name: Execute
         run: .\mfx_static_assert_structs.exe
+      - name: Build and run restricted ABI tests
+        if: needs.restricted_present.outputs.present == 'true'
+        run: |
+          $dir = '.\api\vpl\restricted\tests\abi'
+          $tests = @()
+          if (Test-Path $dir) { $tests = @(Get-ChildItem "$dir\*.cpp") }
+          if ($tests.Count -eq 0) { Write-Output "No restricted ABI tests found." }
+          foreach ($test in $tests) {
+            foreach ($exp in @($false, $true)) {
+              $flags = @('/D', '${{ matrix.define }}')
+              if ($exp) { $flags += @('/D', 'ONEVPL_EXPERIMENTAL') }
+              Write-Output "$($test.Name) $flags"
+              cl.exe /EHsc /I .\api\vpl $flags $test.FullName /Feabi_test.exe
+              if ($LASTEXITCODE -ne 0) { exit 1 }
+              .\abi_test.exe
+              if ($LASTEXITCODE -ne 0) { exit 1 }
+            }
+          }
 
   required_checks:
     name: Verify Required Checks
@@ -368,8 +491,7 @@ jobs:
       - linux_compile_abi_64_exp
       - linux_compile_snippets_c
       - linux_compile_snippets_cpp
-      - windows_compile_abi_64
-      - windows_compile_abi_32
+      - windows_compile_abi
       - windows_compile_c
       - windows_compile_cpp
     runs-on: [self-hosted]
@@ -379,8 +501,7 @@ jobs:
 
   html:
     name: HTML
-    needs:
-      - required_checks
+    needs: required_checks
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)
@@ -407,8 +528,7 @@ jobs:
 
   pdf:
     name: PDF
-    needs:
-      - required_checks
+    needs: required_checks
     runs-on: [self-hosted, linux]
     steps:
       - name: Cleanup workspace (Linux)

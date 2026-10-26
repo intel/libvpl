@@ -210,6 +210,12 @@ def doxygen(root, _target=None):
         if not os.path.exists(doxyfile) or up_to_date(join(root, doxygen_xml),
                                                       doxygen_files(root)):
             return
+        # API subdirectories that ship their own docs (api/vpl/*/doc/*.rst,
+        # see common_conf.py) are also scanned by doxygen.
+        os.environ['VPL_SPEC_EXTRA_INPUT'] = ' '.join(
+            sorted(
+                os.path.dirname(d) for d in glob.glob(
+                    join('..', '..', 'api', 'vpl', '*', 'doc'))))
         shell('doxygen %s' % doxyfile)
 
 

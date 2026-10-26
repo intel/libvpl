@@ -27,24 +27,36 @@ ignore_list = [
 structures = {}
 
 
-def find_structs(node):
-    """Find structures in the headers"""
+def declared_in(node, header):
+    """True if the node is declared in the header itself, not in an include"""
+    loc_file = node.location.file
+    return loc_file is not None and os.path.realpath(
+        loc_file.name) == os.path.realpath(header)
+
+
+def find_structs(node, header):
+    """Find structures declared in the header (not in headers it includes)"""
     if node.kind == clang.cindex.CursorKind.TYPEDEF_DECL:
         sp = node.underlying_typedef_type.spelling
-        if sp.startswith(
-                "struct"
+        if sp.startswith("struct") and declared_in(
+                node, header
         ):  # this is trick. Don't know right way to assotiate typedef with referenced node
             structures[node.displayname] = node.displayname
     # Recurse for children of this node
     for c in node.get_children():
-        find_structs(c)
+        find_structs(c, header)
 
 
 parser = argparse.ArgumentParser(
     description=
     'Searches for the structs with missed ABI backward compatibility tests.')
 parser.add_argument('-i', '--ifolder', help='Input folder with header files.')
-parser.add_argument('-t', '--test_file', help='Input file with ABI tests.')
+parser.add_argument(
+    '-t',
+    '--test_file',
+    action='append',
+    required=True,
+    help='File with ABI tests; may be repeated and may contain glob patterns.')
 
 args = parser.parse_args()
 
@@ -54,20 +66,29 @@ for filename in glob.glob(os.path.join(args.ifolder, '*.h')):
     print("Parsing of " + filename)
     index = clang.cindex.Index.create()
     tu = index.parse(filename, ["-DONEVPL_EXPERIMENTAL"])
-    find_structs(tu.cursor)
+    find_structs(tu.cursor, filename)
 
 print(structures)
 print("Found structures: {}".format(len(structures)))
 
-print("Parsing of test file: " + args.test_file)
+test_files = []
+for pattern in args.test_file:
+    test_files.extend(sorted(glob.glob(pattern)))
+if not test_files:
+    print("No test files match: {}".format(args.test_file))
+    sys.exit(-1)
 
-with open(args.test_file, 'r', encoding="utf-8") as file:
-    data = file.read()
-    for s in structures:
-        if not re.search(s, data):
-            if s not in ignore_list:
-                print("struct {} missed".format(s))
-                errCount = errCount + 1
+data = ""
+for test_file in test_files:
+    print("Parsing of test file: " + test_file)
+    with open(test_file, 'r', encoding="utf-8") as file:
+        data += file.read() + "\n"
+
+for s in structures:
+    if not re.search(r'\b' + re.escape(s) + r'\b', data):
+        if s not in ignore_list:
+            print("struct {} missed".format(s))
+            errCount = errCount + 1
 
 if errCount == 0:
     print("Passed")
