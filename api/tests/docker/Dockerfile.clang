@@ -4,12 +4,13 @@
 # SPDX-License-Identifier: MIT
 # ==============================================================================
 
-FROM ubuntu:20.04
+FROM ubuntu:24.04
 
-ARG CLANG_VER=12
+ARG CLANG_VER=18
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    adduser \
     clang-${CLANG_VER} \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/* \
@@ -19,7 +20,7 @@ RUN apt-get update \
     python3-pip \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/* \
- && pip3 install --no-cache-dir clang libclang
+ && pip3 install --no-cache-dir --break-system-packages libclang
 
 WORKDIR /data
 VOLUME ["/data"]

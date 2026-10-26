@@ -223,7 +223,8 @@ jobs:
           docker run --rm
           --volume=$(pwd):/data
           --user $(id -u):$(id -g)
-          gcc_img gcc -Wall  -Wextra -Wno-unused-function -Werror -I./api/vpl
+          gcc_img gcc -Wall  -Wextra -Wno-unused-function -Werror -fcommon
+          -I./api/vpl
           -DONEVPL_EXPERIMENTAL
           ./api/tests/doc_examples/dummy_impl.c
           ./doc/spec/source/snippets/appnd_b.c
