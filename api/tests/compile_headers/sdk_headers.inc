@@ -8,5 +8,6 @@
 
 #include "mfx.h"
 #include "mfxdispatcherprefixedfunctions.h"
+#include "mfxcamera.h"
 
 #pragma message ("Add headers to test end")
