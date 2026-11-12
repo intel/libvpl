@@ -1,0 +1,225 @@
+---
+name: Create package
+
+permissions: read-all
+
+# yamllint disable rule:line-length
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch_name:
+        description: 'Custom branch name. Limited to [letter, digit, underscore, hyphen].'
+        required: true
+        type: string
+      headers:
+        description: 'Comma-separated header file names, or all (empty: all)'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Create the branches without pushing them'
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  check:
+    name: Validate ref
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Check the dispatch ref
+        run: |
+          if [[ ! "$GITHUB_REF" =~ ^refs/heads/restricted/v[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Workflow run from unsupported branch (got '$GITHUB_REF')."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - name: Check the tool and print versions
+        run: |
+          tool=api/vpl/restricted/tools/package_restricted.py
+          if [ ! -f "$tool" ]; then
+            echo "::error::$tool does not exist on $GITHUB_REF_NAME."
+            exit 1
+          fi
+          python3 --version
+          git --version
+
+  package:
+    name: Package
+    needs: check
+    runs-on: [self-hosted, linux]
+    permissions:
+      contents: write
+    concurrency:
+      group: create-package
+      cancel-in-progress: false
+    outputs:
+      custom_branch: ${{ steps.tool.outputs.custom_branch }}
+      package_branch: ${{ steps.refs.outputs.package_branch }}
+      manifest_branch: ${{ steps.tool.outputs.manifest_branch }}
+      hash: ${{ steps.tool.outputs.hash }}
+      name: ${{ steps.tool.outputs.name }}
+      docs_path: ${{ steps.tool.outputs.docs_path }}
+      headers_included: ${{ steps.tool.outputs.headers_included }}
+      headers_removed: ${{ steps.tool.outputs.headers_removed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare
+        env:
+          HEADERS_IN: ${{ inputs.headers }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          headers=$(printf '%s' "$HEADERS_IN" | tr -d '[:space:]')
+          # the tool expands "all" to every feature header on the base
+          headers=${headers:-all}
+          echo "HEADERS=$headers" >> "$GITHUB_ENV"
+          {
+            echo '### Headers'
+            echo
+            echo "\`$headers\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Create package
+        id: tool
+        env:
+          BRANCH_NAME: ${{ inputs.branch_name }}
+        run: |
+          set -euo pipefail
+          python3 api/vpl/restricted/tools/package_restricted.py \
+            --base "$GITHUB_REF_NAME" --branch-name "$BRANCH_NAME" \
+            --include-restricted-headers "$HEADERS" --json package.json
+      - name: Check the package commit
+        id: refs
+        env:
+          CUSTOM: ${{ steps.tool.outputs.custom_branch }}
+          NAME: ${{ steps.tool.outputs.name }}
+          HASH: ${{ steps.tool.outputs.hash }}
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse "refs/heads/$CUSTOM^")
+          if [ "$parent" != "$BASE_SHA" ]; then
+            echo "::error::$CUSTOM is not one commit on $BASE_SHA."
+            exit 1
+          fi
+          echo "package_branch=restricted/package/$NAME-$HASH" >> "$GITHUB_OUTPUT"
+      - name: Bundle the branches (dry run)
+        if: ${{ inputs.dry_run }}
+        env:
+          CUSTOM: ${{ steps.tool.outputs.custom_branch }}
+          MANIFEST: ${{ steps.tool.outputs.manifest_branch }}
+        run: |
+          set -euo pipefail
+          mkdir dry-run
+          git update-ref refs/dry-run/custom "$BASE_SHA"
+          git update-ref refs/dry-run/package "refs/heads/$CUSTOM"
+          git update-ref refs/dry-run/manifest "refs/heads/$MANIFEST"
+          git bundle create dry-run/package.bundle \
+            refs/dry-run/package refs/dry-run/manifest "^$BASE_SHA"
+          for r in custom package manifest; do
+            echo "$r $(git rev-parse "refs/dry-run/$r")"
+          done > dry-run/refs.txt
+          cp package.json dry-run/
+      - name: Upload the bundle (dry run)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ steps.tool.outputs.hash }}
+          path: dry-run/
+      - name: Push the branches
+        if: ${{ !inputs.dry_run }}
+        env:
+          CUSTOM: ${{ steps.tool.outputs.custom_branch }}
+          MANIFEST: ${{ steps.tool.outputs.manifest_branch }}
+          PACKAGE: ${{ steps.refs.outputs.package_branch }}
+        run: |
+          set -euo pipefail
+          git push --atomic origin \
+            "$BASE_SHA:refs/heads/$CUSTOM" \
+            "refs/heads/$CUSTOM:refs/heads/$PACKAGE" \
+            "refs/heads/$MANIFEST:refs/heads/$MANIFEST"
+
+  prs:
+    name: Pull requests
+    needs: package
+    if: ${{ !inputs.dry_run }}
+    runs-on: [self-hosted, linux]
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      package_pr_url: ${{ steps.package_pr.outputs.url }}
+      manifest_pr_url: ${{ steps.manifest_pr.outputs.url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NAME: ${{ needs.package.outputs.name }}
+      HASH: ${{ needs.package.outputs.hash }}
+      CUSTOM: ${{ needs.package.outputs.custom_branch }}
+      PACKAGE: ${{ needs.package.outputs.package_branch }}
+      MANIFEST: ${{ needs.package.outputs.manifest_branch }}
+      INCLUDED: ${{ needs.package.outputs.headers_included }}
+      REMOVED: ${{ needs.package.outputs.headers_removed }}
+    steps:
+      - name: Package PR
+        id: package_pr
+        run: |
+          set -euo pipefail
+          url=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$PACKAGE" \
+            --state all --json url --jq '.[0].url // ""')
+          if [ -z "$url" ]; then
+            body=$(printf 'Package name: %s\nSelected headers: %s\nRemoved headers: %s\nManifest branch: %s\n' \
+              "$NAME" "$INCLUDED" "${REMOVED:-(none)}" "$MANIFEST")
+            url=$(gh pr create --repo "$GITHUB_REPOSITORY" \
+              --base "$CUSTOM" --head "$PACKAGE" \
+              --title "Select headers for $NAME" --body "$body")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Manifest PR
+        id: manifest_pr
+        env:
+          PACKAGE_PR: ${{ steps.package_pr.outputs.url }}
+        run: |
+          set -euo pipefail
+          url=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$MANIFEST" \
+            --state all --json url --jq '.[0].url // ""')
+          if [ -z "$url" ]; then
+            body=$(printf 'Package name: %s\nIncluded headers: %s\nCustom branch: %s\nPackage PR: %s\n' \
+              "$NAME" "$INCLUDED" "$CUSTOM" "$PACKAGE_PR")
+            url=$(gh pr create --repo "$GITHUB_REPOSITORY" \
+              --base "$GITHUB_REF_NAME" --head "$MANIFEST" \
+              --title "Record package $HASH" --body "$body")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Notify the person who ran the workflow
+        env:
+          ACTOR: ${{ github.triggering_actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PACKAGE_PR: ${{ steps.package_pr.outputs.url }}
+          MANIFEST_PR: ${{ steps.manifest_pr.outputs.url }}
+        run: |
+          set -euo pipefail
+          # One comment on the package PR mentions the person who ran the
+          # workflow, so GitHub sends them one email with both links. The
+          # marker keeps a rerun from posting it twice.
+          seen=$(gh pr view "$PACKAGE_PR" --json comments \
+            --jq '[.comments[].body | select(contains("<!-- create-package-notify -->"))] | length')
+          if [ "$seen" = 0 ]; then
+            body=$(printf '<!-- create-package-notify -->\n@%s package %s (%s) is ready for review.\n\n- Package PR (review first): %s\n- Manifest PR: %s\n\nSelected headers: %s\n\nBoth PRs need a code owner review. Checks on a PR opened by the workflow wait for "Approve and run" on its Actions runs.\n\nWorkflow run: %s\n' \
+              "$ACTOR" "$NAME" "$HASH" "$PACKAGE_PR" "$MANIFEST_PR" "$INCLUDED" "$RUN_URL")
+            gh pr comment "$PACKAGE_PR" --body "$body"
+          fi
+      - name: Summary
+        env:
+          PACKAGE_PR: ${{ steps.package_pr.outputs.url }}
+          MANIFEST_PR: ${{ steps.manifest_pr.outputs.url }}
+        run: |
+          {
+            echo "### Pull requests"
+            echo
+            echo "- Package PR: $PACKAGE_PR"
+            echo "- Manifest PR: $MANIFEST_PR"
+          } >> "$GITHUB_STEP_SUMMARY"

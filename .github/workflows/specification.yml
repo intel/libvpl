@@ -43,6 +43,25 @@ jobs:
         id: detect
         run: echo "present=${{ hashFiles('api/vpl/restricted/*.h') != '' }}" >> $GITHUB_OUTPUT
 
+
+  linux_package_tool_tests:
+    name: Linux Package Tool Tests
+    needs: restricted_present
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Cleanup workspace (Linux)
+        if: always() && runner.os == 'Linux'
+        run: sudo rm -rf ..?* .[!.]* *
+      - name: Checkout source
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Run package tool tests
+        if: >
+          needs.restricted_present.outputs.present == 'true'
+          && hashFiles('api/vpl/restricted/tools/package_restricted.py') != ''
+        run: python3 api/vpl/restricted/tools/tests/test_package_restricted.py
+
   linux_check_structure_pack:
     name: Linux Check Structure Pack
     needs: restricted_present
@@ -481,6 +500,7 @@ jobs:
   required_checks:
     name: Verify Required Checks
     needs:
+      - linux_package_tool_tests
       - linux_check_structure_pack
       - linux_missed_tests
       - linux_compile_c
@@ -562,6 +582,8 @@ jobs:
       branch_name: ${{ steps.get_branch_name.outputs.branch_name }}
       is_spec_branch: ${{ steps.get_branch_name.outputs.is_spec_branch}}
       is_restricted_branch: ${{ steps.get_branch_name.outputs.is_restricted_branch}}
+      is_restricted_package: ${{ steps.get_branch_name.outputs.is_restricted_package}}
+      package_dir: ${{ steps.get_branch_name.outputs.package_dir}}
     steps:
       - name: Parse name
         id: get_branch_name
@@ -574,6 +596,7 @@ jobs:
               echo "branch_name=$base_name" >> $GITHUB_OUTPUT
               echo "is_spec_branch=true" >> $GITHUB_OUTPUT
               echo "is_restricted_branch=false" >> $GITHUB_OUTPUT
+              echo "is_restricted_package=false" >> $GITHUB_OUTPUT
           elif [[ ${{ github.ref }} \
           =~ ^refs/heads/restricted/v[0-9]+\.[0-9]+$ ]]; then
               echo "Restricted branch matched"
@@ -582,6 +605,18 @@ jobs:
               echo "branch_name=$base_name" >> $GITHUB_OUTPUT
               echo "is_spec_branch=false" >> $GITHUB_OUTPUT
               echo "is_restricted_branch=true" >> $GITHUB_OUTPUT
+              echo "is_restricted_package=false" >> $GITHUB_OUTPUT
+          elif [[ ${{ github.ref }} \
+          =~ ^refs/heads/restricted/(v[0-9]+\.[0-9]+)-([A-Za-z0-9][A-Za-z0-9_-]*)$ ]]; then
+              echo "Restricted package branch matched"
+              package_dir="${BASH_REMATCH[1]}_restricted_package/${BASH_REMATCH[2]}"
+              echo "$package_dir"
+              base_name="${GITHUB_REF#refs/heads/restricted/*}"
+              echo "branch_name=$base_name" >> $GITHUB_OUTPUT
+              echo "is_spec_branch=false" >> $GITHUB_OUTPUT
+              echo "is_restricted_branch=false" >> $GITHUB_OUTPUT
+              echo "is_restricted_package=true" >> $GITHUB_OUTPUT
+              echo "package_dir=$package_dir" >> $GITHUB_OUTPUT
           else
               echo "Specification branch not matched"
               echo "${GITHUB_REF#refs/heads/*}"
@@ -589,6 +624,7 @@ jobs:
               echo "branch_name=$base_name" >> $GITHUB_OUTPUT
               echo "is_spec_branch=false" >> $GITHUB_OUTPUT
               echo "is_restricted_branch=false" >> $GITHUB_OUTPUT
+              echo "is_restricted_package=false" >> $GITHUB_OUTPUT
           fi
 
   pages:
@@ -603,6 +639,7 @@ jobs:
       github.ref == 'refs/heads/main'
       || needs.get_branch_basename.outputs.is_spec_branch == 'true'
       || needs.get_branch_basename.outputs.is_restricted_branch == 'true'
+      || needs.get_branch_basename.outputs.is_restricted_package == 'true'
     runs-on: [self-hosted, linux]
     steps:
       - name: Download HTML
@@ -640,5 +677,15 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public
           destination_dir: ${{needs.get_branch_basename.outputs.branch_name}}_restricted
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+      - name: Deploy to restricted package subdirectory
+        if: (needs.get_branch_basename.outputs.is_restricted_package == 'true')
+        uses:
+          intel-innersource/frameworks.actions.thirdparty.actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          destination_dir: ${{needs.get_branch_basename.outputs.package_dir}}
           user_name: 'github-actions[bot]'
           user_email: 'github-actions[bot]@users.noreply.github.com'
