@@ -9,7 +9,7 @@ ENV PIP_ROOT_USER_ACTION=ignore
 RUN yum update -y ca-certificates && \
     dnf install -y git && \
     ./bootstrap && \
-    yum clean all && \
+    dnf clean all && \
     rm -rf /var/cache/yum
 
 RUN git config --global safe.directory '*'
