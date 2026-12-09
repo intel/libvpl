@@ -15,6 +15,20 @@ cases.
 > Intel® VPL Tools are no longer in this repository. They have all been moved to
 > https://github.com/intel/libvpl-tools
 
+## [2.18.0] - 2026-12-16
+
+### Added
+- Intel® VPL API 2.18 support, including new APIs for per-frame signalling
+  of 3DLUT updates, AI super-resolution algorithm selection, block QP
+  encode presets, Vulkan surface interoperability, and documentation
+  updates
+
+### Fixed
+- vpl-infer example failing to read models with Debug build
+- Capabilities filtering not checking property
+  mfxExtendedDeviceId::DRMPrimaryNodeNum
+- Build errors with newer versions of mingw-w64
+
 ## [2.17.0] - 2026-06-22
 
 ### Added
@@ -435,7 +449,8 @@ cases.
 - hello-transcode sample
 
 
-[Unreleased]: https://github.com/intel/libvpl/compare/v2.17.0...HEAD
+[Unreleased]: https://github.com/intel/libvpl/compare/v2.18.0...HEAD
+[2.18.0]: https://github.com/intel/libvpl/compare/v2.17.0...v2.18.0
 [2.17.0]: https://github.com/intel/libvpl/compare/v2.16.0...v2.17.0
 [2.16.0]: https://github.com/intel/libvpl/compare/v2.15.0...v2.16.0
 [2.15.0]: https://github.com/intel/libvpl/compare/v2.14.0...v2.15.0
