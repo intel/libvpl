@@ -1119,6 +1119,25 @@ mfxStatus LoaderCtxVPL::QueryLibraryCaps() {
                 // add implementation to overall list
                 m_implInfoList.push_back(implInfo);
             }
+
+            // with properties-based query (MFXQueryImplsProperties) the runtime may return
+            //   fewer reports of type MFX_IMPLCAPS_IMPLDESCSTRUCTURE vs. the other formats
+            //   (extended device ID, functions, surface type) so release any unused refs
+            VPLFunctionPtr pFuncRelease = libInfo->vplFuncTable[IdxMFXReleaseImplDescription];
+            for (mfxU32 k = numImpls; hImplExtDeviceID && k < numImplsExtDeviceID; k++) {
+                if (hImplExtDeviceID[k])
+                    (*(mfxStatus(MFX_CDECL *)(mfxHDL))pFuncRelease)(hImplExtDeviceID[k]);
+            }
+            for (mfxU32 k = numImpls; hImplFuncs && k < numImplsFuncs; k++) {
+                if (hImplFuncs[k])
+                    (*(mfxStatus(MFX_CDECL *)(mfxHDL))pFuncRelease)(hImplFuncs[k]);
+            }
+#ifdef ONEVPL_EXPERIMENTAL
+            for (mfxU32 k = numImpls; hImplSurfTypes && k < numImplsSurfTypes; k++) {
+                if (hImplSurfTypes[k])
+                    (*(mfxStatus(MFX_CDECL *)(mfxHDL))pFuncRelease)(hImplSurfTypes[k]);
+            }
+#endif
         }
         else if (libInfo->libType == LibTypeMSDK) {
             // save user-friendly path for MFX_IMPLCAPS_IMPLPATH query (API >= 2.4)
@@ -1311,8 +1330,17 @@ mfxStatus LoaderCtxVPL::QueryLibraryCaps() {
                 mfxHDL *hImpl = (*(mfxHDL * (MFX_CDECL *)(mfxImplCapsDeliveryFormat, mfxU32 *))
                                      pFunc)(MFX_IMPLCAPS_IMPLDESCSTRUCTURE, &numImpls);
 
-                //only single impl was reported
-                implInfo->implDesc = reinterpret_cast<mfxImplDescription *>(hImpl[0]);
+                // only single impl is used with low latency init but the runtime may have returned
+                //  descriptions for multiple adapters, so release unused refs
+                if (hImpl && numImpls >= 1) {
+                    implInfo->implDesc = reinterpret_cast<mfxImplDescription *>(hImpl[0]);
+
+                    pFunc = implInfo->libInfo->vplFuncTable[IdxMFXReleaseImplDescription];
+                    for (mfxU32 k = 1; k < numImpls; k++) {
+                        if (hImpl[k])
+                            (*(mfxStatus(MFX_CDECL *)(mfxHDL))pFunc)(hImpl[k]);
+                    }
+                }
             }
             else if (implInfo->libInfo->libType == LibTypeMSDK && !implInfo->implDesc) {
                 mfxImplDescription *implDesc       = nullptr;
