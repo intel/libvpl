@@ -30,6 +30,10 @@ mfxSyncPoint syncp;
 
 mfxFrameSurface1 *in, *out;
 
+#ifdef ONEVPL_EXPERIMENTAL
+void *lutTexture3D = NULL; /* placeholder for ID3D11Texture3D1* (Windows only) */
+#endif
+
 
 static void allocate_pool_of_surfaces(mfxFrameSurface1 **pool, int nFrames)
 {
@@ -413,6 +417,82 @@ lut3DConfig.InterpolationMethod     = MFX_3DLUT_INTERPOLATION_TETRAHEDRAL;
 /*end11*/
 }
 
+static void prg_vpp14() {
+/*beg14*/
+#ifdef ONEVPL_EXPERIMENTAL
+// Texture3D 3DLUT: create a row-major (linear) D3D11 3D texture
+// ID3D11Device3 *d3d11Device3;
+// ID3D11Texture3D1 *lutTexture3D;
+// D3D11_TEXTURE3D_DESC1 texDesc = {};
+// texDesc.Width          = 33;
+// texDesc.Height         = 33;
+// texDesc.Depth          = 33;
+// texDesc.MipLevels      = 1;
+// texDesc.Format         = DXGI_FORMAT_R16G16B16A16_UNORM;
+// texDesc.Usage          = D3D11_USAGE_DEFAULT;
+// texDesc.BindFlags      = 0;
+// texDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+// texDesc.TextureLayout  = D3D11_TEXTURE_LAYOUT_ROW_MAJOR;
+// d3d11Device3->CreateTexture3D1(&texDesc, nullptr, &lutTexture3D);
+
+// configure VPP parameters: BGRA FP16 in -> BGRA FP16 out (3DLUT only)
+mfxVideoParam VPPParams = {};
+VPPParams.vpp.In.FourCC        = MFX_FOURCC_ARGB16F;
+VPPParams.vpp.In.ChromaFormat  = MFX_CHROMAFORMAT_YUV444;
+VPPParams.vpp.In.PicStruct     = MFX_PICSTRUCT_PROGRESSIVE;
+VPPParams.vpp.In.Width         = 1920;
+VPPParams.vpp.In.Height        = 1080;
+VPPParams.vpp.In.CropW         = 1920;
+VPPParams.vpp.In.CropH         = 1080;
+VPPParams.vpp.In.FrameRateExtN = 30;
+VPPParams.vpp.In.FrameRateExtD = 1;
+VPPParams.vpp.Out = VPPParams.vpp.In;
+VPPParams.IOPattern = MFX_IOPATTERN_IN_VIDEO_MEMORY | MFX_IOPATTERN_OUT_VIDEO_MEMORY;
+
+// configure Texture3D 3DLUT extension
+mfxExtVPP3DLut lut3DConfig;
+memset(&lut3DConfig, 0, sizeof(lut3DConfig));
+lut3DConfig.Header.BufferId       = MFX_EXTBUFF_VPP_3DLUT;
+lut3DConfig.Header.BufferSz       = sizeof(mfxExtVPP3DLut);
+lut3DConfig.ChannelMapping        = MFX_3DLUT_CHANNEL_MAPPING_RGB_RGB;
+lut3DConfig.BufferType            = MFX_RESOURCE_DX11_TEXTURE;
+lut3DConfig.VideoBuffer.DataType  = MFX_DATA_TYPE_U16;
+lut3DConfig.VideoBuffer.MemLayout = MFX_3DLUT_MEMORY_LAYOUT_INTEL_33LUT;
+lut3DConfig.VideoBuffer.MemId     = (mfxMemId)lutTexture3D;
+lut3DConfig.LutUpdated            = 1;
+
+mfxExtBuffer *ExtParam[1] = { (mfxExtBuffer *)&lut3DConfig };
+VPPParams.NumExtParam = 1;
+VPPParams.ExtParam    = ExtParam;
+
+mfxSession session = (mfxSession)0;
+MFXVideoVPP_Init(session, &VPPParams);
+
+// per-frame processing: attach 3DLUT to input surface and update LutUpdated
+for (int frame = 0; ; frame++) {
+    mfxFrameSurface1 *in = NULL, *out = NULL;
+    MFXMemory_GetSurfaceForVPP(session, &in);
+    MFXMemory_GetSurfaceForVPPOut(session, &out);
+
+    lut3DConfig.LutUpdated  = (frame == 0) ? 1 : 0;
+    in->Data.ExtParam       = ExtParam;
+    in->Data.NumExtParam    = 1;
+
+    sts = MFXVideoVPP_RunFrameVPPAsync(session, in, out, NULL, &syncp);
+    in->FrameInterface->Release(in);
+    if (sts == MFX_ERR_NONE) {
+        MFXVideoCORE_SyncOperation(session, syncp, INFINITE);
+        process_output_frame(out);
+    }
+    out->FrameInterface->Release(out);
+    if (end_of_stream()) break;
+}
+
+MFXVideoVPP_Close(session);
+#endif
+/*end14*/
+}
+
 static void prg_vpp12() {
 /*beg12*/
 // configure AI super resolution vpp filter
@@ -420,14 +500,36 @@ mfxExtVPPAISuperResolution aiSuperResolution = {};
 aiSuperResolution.Header.BufferId      = MFX_EXTBUFF_VPP_AI_SUPER_RESOLUTION;
 aiSuperResolution.Header.BufferSz      = sizeof(mfxExtVPPAISuperResolution);
 aiSuperResolution.SRMode               = MFX_AI_SUPER_RESOLUTION_MODE_DEFAULT;
+#ifdef ONEVPL_EXPERIMENTAL
+aiSuperResolution.SRAlgorithm          = MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEED;
+#endif
 
 mfxExtBuffer * ExtParam[1] = { (mfxExtBuffer *)&aiSuperResolution };
 
-mfxSession session      = (mfxSession)0;
 mfxVideoParam VPPParams = {};
+// Assume session is initialized and set VPPParams.vpp.In/Out and IOPattern.
 VPPParams.NumExtParam   = 1;
 VPPParams.ExtParam      = ExtParam;
-MFXVideoVPP_Init(session, &VPPParams);
+
+mfxExtVPPAISuperResolution queriedSuperResolution = aiSuperResolution;
+mfxExtBuffer *queryExtParam[1] = { (mfxExtBuffer *)&queriedSuperResolution };
+mfxVideoParam queryParams = VPPParams;
+queryParams.ExtParam = queryExtParam;
+mfxStatus queryStatus = MFXVideoVPP_Query(session, &VPPParams, &queryParams);
+
+#ifdef ONEVPL_EXPERIMENTAL
+if (queryStatus == MFX_ERR_UNSUPPORTED) {
+    aiSuperResolution.SRAlgorithm = MFX_AI_SUPER_RESOLUTION_ALGORITHM_DEFAULT;
+    queriedSuperResolution = aiSuperResolution;
+    queryParams = VPPParams;
+    queryParams.ExtParam = queryExtParam;
+    queryStatus = MFXVideoVPP_Query(session, &VPPParams, &queryParams);
+}
+#endif
+
+if (queryStatus == MFX_ERR_NONE) {
+    MFXVideoVPP_Init(session, &VPPParams);
+}
 /*end12*/
 }
 
@@ -439,6 +541,12 @@ aiFrameInterpolation.Header.BufferId      = MFX_EXTBUFF_VPP_AI_FRAME_INTERPOLATI
 aiFrameInterpolation.Header.BufferSz      = sizeof(mfxExtVPPAIFrameInterpolation);
 aiFrameInterpolation.FIMode               = MFX_AI_FRAME_INTERPOLATION_MODE_DEFAULT;
 aiFrameInterpolation.EnableScd            = 1;
+#ifdef ONEVPL_EXPERIMENTAL
+// Set the session default timestamp for 2x frame-rate conversion.
+mfxF32 defaultTimesteps[1]                 = { 0.5f };
+aiFrameInterpolation.TimestepCount        = 1;
+aiFrameInterpolation.pTimesteps           = defaultTimesteps;
+#endif
 mfxExtBuffer * ExtParam[1] = { (mfxExtBuffer *)&aiFrameInterpolation };
 
 init_param.NumExtParam   = 1;
@@ -476,4 +584,3 @@ free_pool_of_surfaces(in_pool);
 free_pool_of_surfaces(out_pool);
 /*end13*/
 }
-

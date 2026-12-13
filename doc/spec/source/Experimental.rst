@@ -452,3 +452,30 @@ The following is a list of experimental interfaces, starting from API version
      - 2.17
      -
      -
+
+   * - :cpp:member:`mfxExtVPP3DLut::LutUpdated`
+     - 2.18
+     -
+     -
+
+   * - :cpp:member:`mfxExtVPPAIFrameInterpolation::TimestepCount`
+     - 2.18
+     -
+     -
+
+   * - :cpp:member:`mfxExtVPPAIFrameInterpolation::pTimesteps`
+     - 2.18
+     -
+     -
+   * - :cpp:enumerator:`MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEED`
+     - 2.18
+     -
+     -
+   * - :cpp:enumerator:`MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITY`
+     - 2.18
+     -
+     -
+   * - :cpp:member:`mfxExtEncPreProcessing::BQLevel`
+     - 2.18
+     -
+     -

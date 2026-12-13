@@ -815,6 +815,7 @@ mfxExtEncPreProcessing preProc   = {};
 preProc.Header.BufferId       = MFX_EXTBUFF_ENC_PREPROCESSING;
 preProc.Header.BufferSz       = sizeof(mfxExtEncPreProcessing);
 preProc.TFLevel               = 1;
+preProc.BQLevel               = 1;
 
 mfxExtBuffer * ExtParam[1]    = { (mfxExtBuffer *)&preProc };
 

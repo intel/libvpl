@@ -400,6 +400,109 @@ Note the following key points about the example:
 - The application must use the :cpp:func:`MFXVideoCORE_SyncOperation` function to 
   synchronize the encoding operation before retrieving the encoded bitstream.
 
+---------------------------------
+Color Range Control for RGB Input
+---------------------------------
+
+When the encoder input is an RGB surface, the encoder converts it to YUV before
+encoding. The application controls the range of the RGB input and the range of
+the converted YUV output with :cpp:struct:`mfxExtVideoSignalInfo` buffers
+attached to the :cpp:struct:`mfxVideoParam` structure. The structure layout is
+the same for all of them; ``Header.BufferId`` selects what the buffer describes:
+
+.. list-table:: Video signal information buffers for encoding
+   :header-rows: 1
+   :widths: 30 20 30 20
+
+   * - Buffer ID
+     - Describes
+     - Fields used by the encoder
+     - Default range
+   * - :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN`
+     - RGB input surface
+     - ``VideoFullRange`` only
+     - Full
+   * - :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT`
+     - Encoded output
+     - ``VideoFullRange``, ``ColourDescriptionPresent``, ``ColourPrimaries``,
+       ``TransferCharacteristics``, ``MatrixCoefficients``
+     - Studio
+   * - :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO`
+     - Encoded output (backward compatible)
+     - Same as :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT`
+     - Studio
+
+:cpp:member:`mfxExtVideoSignalInfo::VideoFullRange` is 0 for studio (limited)
+range and 1 for full range.
+
+The application should attach :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN`
+and :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT` together. Attaching
+:cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO` alone is also accepted for
+existing applications; the input is then treated as full range. Any other
+combination of these buffers is rejected by :cpp:func:`MFXVideoENCODE_Query`,
+:cpp:func:`MFXVideoENCODE_Init` and :cpp:func:`MFXVideoENCODE_Reset`.
+
+.. list-table:: Input and output range
+   :header-rows: 1
+   :widths: 40 30 30
+
+   * - Buffers attached
+     - Input range
+     - Output range
+   * - None
+     - Full
+     - Studio
+   * - :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO` only
+     - Full
+     - From :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO`
+   * - :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN` and
+       :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT`
+     - From :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN`
+     - From :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT`
+
+The supported ranges depend on the color space of the conversion:
+
+.. list-table:: RGB input encode support range
+   :header-rows: 1
+   :widths: 40 30 30
+
+   * - Color space
+     - Input range
+     - Output range
+   * - BT.709 / BT.601
+     - Full only
+     - Full, studio
+   * - BT.2020 (:cpp:enumerator:`MFX_FOURCC_A2RGB10` input)
+     - Full, studio
+     - Full, studio
+
+To select the BT.2020 RGB to YUV conversion, the application sets:
+
+.. list-table:: Enabling BT.2020 conversion
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Item
+     - Setting
+   * - :cpp:member:`mfxFrameInfo::FourCC`
+     - :cpp:enumerator:`MFX_FOURCC_A2RGB10`
+   * - Output ``ColourDescriptionPresent``
+     - 1
+   * - Output ``MatrixCoefficients``
+     - :cpp:enumerator:`MFX_TRANSFERMATRIX_BT2020`
+   * - Output ``ColourPrimaries``
+     - 9 (default 9)
+   * - Output ``TransferCharacteristics``
+     - 14, 15, 16 or 18 (default 16)
+   * - Input / output ``VideoFullRange``
+     - Input range / output range
+
+Here "output" refers to :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT` (or
+:cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO` when attached alone) and
+"input" refers to :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN`. The
+application should call :cpp:func:`MFXVideoENCODE_Query` to check whether the
+requested ranges are supported by the codec and platform.
+
 ---------------------
 Encode Pre-Processing
 ---------------------

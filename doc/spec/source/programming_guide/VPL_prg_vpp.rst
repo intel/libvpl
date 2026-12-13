@@ -240,6 +240,16 @@ The following pseudo code shows how to specify 3DLUT interpolation method :cpp:e
    :end-before: /*end11*/
    :lineno-start: 1
 
+The following pseudo code shows how to configure a Texture3D 3DLUT with a D3D11 3D texture resource.
+It demonstrates Texture3D 3DLUT extension setup with ``MFX_RESOURCE_DX11_TEXTURE``, and per-frame
+processing with the ``LutUpdated`` flag to notify the driver whether LUT content has changed.
+
+.. literalinclude:: ../snippets/prg_vpp.c
+   :language: c++
+   :start-after: /*beg14*/
+   :end-before: /*end14*/
+   :lineno-start: 1
+
 ----------------
 HDR Tone Mapping
 ----------------
@@ -288,14 +298,21 @@ The following pseudo code shows camera raw processing.
    :end-before: /*end9*/
    :lineno-start: 1
 
-|vpl_short_name| supports AI based super resolution with Intel HW. The following pseudo code
-shows how to perform AI based super resolution.
-
 ---------------------------
-AI Powered Video Processing
+AI Powered Super-Resolution
 ---------------------------
 
-The following pseudo code shows AI super resolution video processing.
+|vpl_short_name| supports AI based super resolution with Intel HW. The following
+pseudo code shows how to configure it. When
+``ONEVPL_EXPERIMENTAL`` is enabled, set ``SRAlgorithm`` to
+``MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEED`` to prioritize speed or
+``MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITY`` to prioritize quality on XPU.
+Both XPU algorithms require ``SRMode`` to be set to
+``MFX_AI_SUPER_RESOLUTION_MODE_DEFAULT``.
+The example queries support for ``XPU_SPEED`` and falls back to
+``MFX_AI_SUPER_RESOLUTION_ALGORITHM_DEFAULT`` when the implementation returns
+``MFX_ERR_UNSUPPORTED``. It queries the fallback configuration before calling
+:cpp:func:`MFXVideoVPP_Init`.
 
 .. literalinclude:: ../snippets/prg_vpp.c
    :language: c++
@@ -303,7 +320,21 @@ The following pseudo code shows AI super resolution video processing.
    :end-before: /*end12*/
    :lineno-start: 1
 
-The following pseudo code shows AI frame interpolation video processing.
+------------------------------
+AI Powered Frame Interpolation
+------------------------------
+
+The following pseudo code shows AI frame interpolation video processing. When
+``ONEVPL_EXPERIMENTAL`` is enabled, ``TimestepCount`` and ``pTimesteps`` specify
+the normalized timestamps of the interpolated frames between two input frames.
+The timestamps must be strictly increasing and in the open interval ``(0, 1)``.
+``TimestepCount`` must not exceed the frame-rate conversion ratio minus one.
+Set ``TimestepCount`` to zero and ``pTimesteps`` to ``NULL`` to use the
+implementation-defined schedule. The timestamp array must remain valid until
+the corresponding :cpp:func:`MFXVideoVPP_RunFrameVPPAsync` call returns.
+The values attached to :cpp:struct:`mfxVideoParam` establish the session default;
+values attached to an input surface override that default for the corresponding
+frame pair.
 
 .. literalinclude:: ../snippets/prg_vpp.c
    :language: c++

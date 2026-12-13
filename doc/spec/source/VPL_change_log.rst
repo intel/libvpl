@@ -13,6 +13,36 @@ This section describes the API evolution from version to version.
    :depth: 1
 
 ------------
+Version 2.18
+------------
+
+New in this release:
+
+* Experimental API: added :cpp:member:`mfxExtVPP3DLut::LutUpdated` to allow the application to signal per-frame whether the 3DLUT content has changed, enabling skip optimization.
+
+* Experimental API: added :cpp:member:`mfxExtVPPAIFrameInterpolation::TimestepCount` and :cpp:member:`mfxExtVPPAIFrameInterpolation::pTimesteps` to configure the normalized timestamps of interpolated frames at initialization or per input frame pair.
+
+* Experimental API: added XPU-specific AI super resolution algorithms:
+
+    * :cpp:enumerator:`MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEED`
+    * :cpp:enumerator:`MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITY`
+
+* Experimental API: added :cpp:member:`mfxExtEncPreProcessing::BQLevel` to configure encoder block qp preset applied before encoding.
+
+* Added :cpp:enumerator:`MFX_TRANSFERMATRIX_BT2020` to the TransferMatrix enumerator.
+
+* Updated the description of :cpp:struct:`mfxExtVideoSignalInfo`, :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN` and
+  :cpp:enumerator:`MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT` to describe input and output color range control for RGB input encoding.
+
+* Updated the description of :cpp:member:`mfxExtCodingOption2::LookAheadDepth` to describe the supported value range and how to disable look ahead.
+
+* Experimental API: added new members to :cpp:struct:`mfxSurfaceVulkanImg2D` and :cpp:struct:`mfxExtSurfaceVulkanImg2DExportDescription`
+  to describe the shared Vulkan image, the image hand-over between the application and the runtime, and the Vulkan device.
+  This experimental API has changed from earlier definitions, so code using these structures must be recompiled:
+  :cpp:member:`mfxMemoryInterface::ImportFrameSurface` rejects a Vulkan surface whose :cpp:member:`mfxSurfaceHeader::StructSize`
+  is not ``sizeof(mfxSurfaceVulkanImg2D)``.
+
+------------
 Version 2.17
 ------------
 

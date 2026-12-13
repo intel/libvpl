@@ -177,7 +177,7 @@
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceD3D12Tex2D          ,248 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceVAAPI               ,248 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceOpenCLImg2D         ,304 )
-    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceVulkanImg2D         ,304 )
+    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceVulkanImg2D         ,352 )
 
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceTypesSupported                      ,32 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceTypesSupported::surftype            ,40 )
@@ -185,7 +185,7 @@
 
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceOpenCLImg2DExportDescription,  88 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceD3D12Tex2DExportDescription,  88 )
-    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceVulkanImg2DExportDescription,  88 )
+    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceVulkanImg2DExportDescription, 112 )
 #endif
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtVPPAISuperResolution, 112)
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtVPPAIFrameInterpolation, 176)
@@ -287,7 +287,7 @@
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceD3D12Tex2D          ,144 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceVAAPI               ,148 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceOpenCLImg2D         ,172 )
-    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceVulkanImg2D         ,172 )
+    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceVulkanImg2D         ,224 )
 
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceTypesSupported                      ,24 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxSurfaceTypesSupported::surftype            ,36 )
@@ -295,7 +295,7 @@
 
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceOpenCLImg2DExportDescription,  48 )
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceD3D12Tex2DExportDescription,  48 )
-    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceVulkanImg2DExportDescription,  48 )
+    MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtSurfaceVulkanImg2DExportDescription,  68 )
 #endif
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtVPPAISuperResolution, 92)
     MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtVPPAIFrameInterpolation, 144)
@@ -718,6 +718,10 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,SystemBuffer                  ,16   )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,VideoBuffer                   ,16   )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,InterpolationMethod           ,144  )
+#ifdef ONEVPL_EXPERIMENTAL
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,LutUpdated                    ,148  )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,reserved                      ,152  )
+#endif
 
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPDetail                    ,Header                        ,0    )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPDetail                    ,DetailFactor                  ,8    )
@@ -1211,6 +1215,21 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,device                         ,200 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,image2D                        ,208 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,image2DMemory                  ,216 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,memoryOffset                   ,224 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,format                         ,232 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,width                          ,236 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,height                         ,240 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,tiling                         ,244 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,usage                          ,248 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,createFlags                    ,252 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,handoverLayout                 ,256 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,handoverQueueFamily            ,260 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,queueFamilyIndex               ,264 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,queueIndex                     ,268 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,apiVersion                     ,272 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,enabledExtensionCount          ,276 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,ppEnabledExtensionNames        ,280 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,reserved                       ,288 )
 
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceTypesSupported        ,Version                         ,0  )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceTypesSupported        ,NumSurfaceTypes                 ,2  )
@@ -1239,7 +1258,12 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,instance         ,  8 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,physicalDevice   , 16 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,device           , 24 )
-    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,reserved         , 32 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,apiVersion       , 32 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,enabledExtensionCount , 36 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,ppEnabledExtensionNames , 40 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,requiredUsage     , 48 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,reserved1         , 52 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,reserved          , 56 )
 
 #endif
 
@@ -1255,8 +1279,15 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,Header                        ,0    )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,FIMode                        ,8    )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,EnableScd                     ,12   )
+#ifdef ONEVPL_EXPERIMENTAL
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,TimestepCount                 ,16   )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved1                     ,20   )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,pTimesteps                    ,112  )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved2                     ,120  )
+#else
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved1                     ,16   )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved2                     ,112  )
+#endif
 
 #elif defined(_x86)
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxFrameId                         ,TemporalId                    ,0    )
@@ -1511,6 +1542,10 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,SystemBuffer                  ,16   )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,VideoBuffer                   ,16   )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,InterpolationMethod           ,132  )
+#ifdef ONEVPL_EXPERIMENTAL
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,LutUpdated                    ,136  )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPP3DLut                     ,reserved                      ,140  )
+#endif
 
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPDetail                    ,Header                        ,0    )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPDetail                    ,DetailFactor                  ,8    )
@@ -2004,6 +2039,21 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,device                         ,120 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,image2D                        ,124 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,image2DMemory                  ,128 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,memoryOffset                   ,132 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,format                         ,140 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,width                          ,144 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,height                         ,148 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,tiling                         ,152 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,usage                          ,156 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,createFlags                    ,160 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,handoverLayout                 ,164 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,handoverQueueFamily            ,168 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,queueFamilyIndex               ,172 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,queueIndex                     ,176 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,apiVersion                     ,180 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,enabledExtensionCount          ,184 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,ppEnabledExtensionNames        ,188 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceVulkanImg2D           ,reserved                       ,192 )
 
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceTypesSupported        ,Version                         ,0  )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxSurfaceTypesSupported        ,NumSurfaceTypes                 ,2  )
@@ -2032,7 +2082,12 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,instance         ,  8 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,physicalDevice   , 12 )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,device           , 16 )
-    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,reserved         , 20 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,apiVersion       , 20 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,enabledExtensionCount , 24 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,ppEnabledExtensionNames , 28 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,requiredUsage     , 32 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,reserved1         , 36 )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtSurfaceVulkanImg2DExportDescription    ,reserved          , 40 )
 
 #endif
 
@@ -2048,8 +2103,15 @@
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,Header                         ,0      )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,FIMode                         ,8      )
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,EnableScd                      ,12     )
+#ifdef ONEVPL_EXPERIMENTAL
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,TimestepCount                  ,16     )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved1                      ,20     )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,pTimesteps                     ,112    )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved2                      ,116    )
+#else
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved1                      ,16     )
-    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved2                      ,112     )
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtVPPAIFrameInterpolation      ,reserved2                      ,112    )
+#endif
 #endif
 
 #ifdef ONEVPL_EXPERIMENTAL
@@ -3093,7 +3155,8 @@ MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtAIEncCtrl, 64)
 MSDK_STATIC_ASSERT_STRUCT_SIZE(mfxExtEncPreProcessing, 64)
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtEncPreProcessing, Header,           0)
     MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtEncPreProcessing, TFLevel,          8)
-    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtEncPreProcessing, reserved,         10)
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtEncPreProcessing, BQLevel,          10)
+    MSDK_STATIC_ASSERT_STRUCT_OFFSET(mfxExtEncPreProcessing, reserved,         12)
 #endif
 
 #ifdef ONEVPL_EXPERIMENTAL

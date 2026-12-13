@@ -46,7 +46,7 @@ extensions = [
 ]
 
 env = {
-    'vpl_spec_version': "2.17.0",
+    'vpl_spec_version': "2.18.0",
 }
 
 prolog_template = string.Template(r"""
