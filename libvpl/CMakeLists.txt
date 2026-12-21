@@ -190,7 +190,7 @@ if(INSTALL_DEV)
     # WIN32 in general
     set(MINGW_LIBS "-lole32 -lgdi32 -luuid")
   endif()
-  if(NOT DEFINED CXX_LIB)
+  if(NOT DEFINED CXX_LIB AND NOT BUILD_SHARED_LIBS)
     foreach(lib IN LISTS CMAKE_CXX_IMPLICIT_LINK_LIBRARIES)
       if(lib MATCHES "^(stdc\\+\\+|c\\+\\+)$")
         set(CXX_LIB "-l${lib}")
