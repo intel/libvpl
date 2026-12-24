@@ -2414,6 +2414,9 @@ The TransferMatrix enumerator itemizes color transfer matrices.
 .. doxygenenumvalue:: MFX_TRANSFERMATRIX_BT601
    :project: DEF_BREATHE_PROJECT
 
+.. doxygenenumvalue:: MFX_TRANSFERMATRIX_BT2020
+   :project: DEF_BREATHE_PROJECT
+
 --------------
 TrellisControl
 --------------

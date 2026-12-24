@@ -2234,13 +2234,13 @@ extended buffers or video processing algorithm identifiers.</p>
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv432MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN">
 <span id="_CPPv332MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN"></span><span id="_CPPv232MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN"></span><span class="target" id="mfxstructures_8h_1ac34c4c978f4130a92a5068f9e21ea9fcaae652dff280c5f0b8cfb69612af2b3ed"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN</span></span></span><a class="headerlink" href="#_CPPv432MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN" title="Permalink to this definition">#</a><br /></dt>
-<dd><p>This extended buffer defines video signal type. See the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_ext_video_signal_info"><span class="std std-ref">mfxExtVideoSignalInfo</span></a> structure for details. The application can attach this buffer to the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_video_param"><span class="std std-ref">mfxVideoParam</span></a> structure for the input of video processing if the input video signal information changes in sequence base. </p>
+<dd><p>This extended buffer defines video signal type. See the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_ext_video_signal_info"><span class="std std-ref">mfxExtVideoSignalInfo</span></a> structure for details. The application can attach this buffer to the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_video_param"><span class="std std-ref">mfxVideoParam</span></a> structure for the input of video processing if the input video signal information changes in sequence base. For encoding, the application can attach this buffer to the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_video_param"><span class="std std-ref">mfxVideoParam</span></a> structure for encoding initialization to describe the range of the RGB input surface. </p>
 </dd></dl>
 
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv433MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT">
 <span id="_CPPv333MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT"></span><span id="_CPPv233MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT"></span><span class="target" id="mfxstructures_8h_1ac34c4c978f4130a92a5068f9e21ea9fca8fb9fba63f189a3d81d981af0df2dd36"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT</span></span></span><a class="headerlink" href="#_CPPv433MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT" title="Permalink to this definition">#</a><br /></dt>
-<dd><p>This extended buffer defines video signal type. See the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_ext_video_signal_info"><span class="std std-ref">mfxExtVideoSignalInfo</span></a> structure for details. The application can attach this buffer to the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_video_param"><span class="std std-ref">mfxVideoParam</span></a> structure for the output of video processing if the output video signal information changes in sequence base. </p>
+<dd><p>This extended buffer defines video signal type. See the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_ext_video_signal_info"><span class="std std-ref">mfxExtVideoSignalInfo</span></a> structure for details. The application can attach this buffer to the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_video_param"><span class="std std-ref">mfxVideoParam</span></a> structure for the output of video processing if the output video signal information changes in sequence base. For encoding, the application can attach this buffer to the <a class="reference internal" href="VPL_structs_cross_component.html#structmfx_video_param"><span class="std std-ref">mfxVideoParam</span></a> structure for encoding initialization to describe the video signal information of the encoded output. </p>
 </dd></dl>
 
 <dl class="cpp enumerator">
@@ -5137,6 +5137,12 @@ target usage is not supported, the encoder will use the closest supported value.
 <dd><p>Transfer matrix from ITU-R BT.601 standard. </p>
 </dd></dl>
 
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv425MFX_TRANSFERMATRIX_BT2020">
+<span id="_CPPv325MFX_TRANSFERMATRIX_BT2020"></span><span id="_CPPv225MFX_TRANSFERMATRIX_BT2020"></span><span class="target" id="mfxstructures_8h_1a2ee507fea44084259042ff7bb45ecabfaac693329892b60cf1faf38814c45733b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MFX_TRANSFERMATRIX_BT2020</span></span></span><a class="headerlink" href="#_CPPv425MFX_TRANSFERMATRIX_BT2020" title="Permalink to this definition">#</a><br /></dt>
+<dd><p>Transfer matrix from ITU-R BT.2020 standard. </p>
+</dd></dl>
+
 </section>
 <section id="trelliscontrol">
 <h2>TrellisControl<a class="headerlink" href="#trelliscontrol" title="Permalink to this heading">#</a></h2>
@@ -5695,6 +5701,18 @@ algorithm.</p>
 <dt class="sig sig-object cpp" id="_CPPv4N29mfxAISuperResolutionAlgorithm35MFX_AI_SUPER_RESOLUTION_ALGORITHM_2E">
 <span id="_CPPv3N29mfxAISuperResolutionAlgorithm35MFX_AI_SUPER_RESOLUTION_ALGORITHM_2E"></span><span id="_CPPv2N29mfxAISuperResolutionAlgorithm35MFX_AI_SUPER_RESOLUTION_ALGORITHM_2E"></span><span class="target" id="mfxstructures_8h_1ad3a0cf5f0adc900339aa74a5e7a4566eab05c8f3c5c42537208efb5803470d949"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MFX_AI_SUPER_RESOLUTION_ALGORITHM_2</span></span></span><a class="headerlink" href="#_CPPv4N29mfxAISuperResolutionAlgorithm35MFX_AI_SUPER_RESOLUTION_ALGORITHM_2E" title="Permalink to this definition">#</a><br /></dt>
 <dd><p>Super Resolution algorithm2, MFX_AI_SUPER_RESOLUTION_ALGORITHM_2 video quality is expected to be better than MFX_AI_SUPER_RESOLUTION_ALGORITHM_1. </p>
+</dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4N29mfxAISuperResolutionAlgorithm43MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEEDE">
+<span id="_CPPv3N29mfxAISuperResolutionAlgorithm43MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEEDE"></span><span id="_CPPv2N29mfxAISuperResolutionAlgorithm43MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEEDE"></span><span class="target" id="mfxstructures_8h_1ad3a0cf5f0adc900339aa74a5e7a4566eabc43044d932ffa4f498385cec075a7f9"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEED</span></span></span><a class="headerlink" href="#_CPPv4N29mfxAISuperResolutionAlgorithm43MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEEDE" title="Permalink to this definition">#</a><br /></dt>
+<dd><p>Super Resolution algorithm optimized for speed on XPU, with inference primarily performed on the NPU. Valid only with MFX_AI_SUPER_RESOLUTION_MODE_DEFAULT. </p>
+</dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4N29mfxAISuperResolutionAlgorithm45MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITYE">
+<span id="_CPPv3N29mfxAISuperResolutionAlgorithm45MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITYE"></span><span id="_CPPv2N29mfxAISuperResolutionAlgorithm45MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITYE"></span><span class="target" id="mfxstructures_8h_1ad3a0cf5f0adc900339aa74a5e7a4566ea25da4581a39b8b41a7c13e08852cbdb4"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITY</span></span></span><a class="headerlink" href="#_CPPv4N29mfxAISuperResolutionAlgorithm45MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITYE" title="Permalink to this definition">#</a><br /></dt>
+<dd><p>Super Resolution algorithm optimized for quality on XPU, with inference primarily performed on the NPU. Valid only with MFX_AI_SUPER_RESOLUTION_MODE_DEFAULT. </p>
 </dd></dl>
 
 </dd></dl>

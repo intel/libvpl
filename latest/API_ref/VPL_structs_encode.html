@@ -1553,7 +1553,7 @@ document.write(`
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N19mfxExtCodingOption214LookAheadDepthE">
 <span id="_CPPv3N19mfxExtCodingOption214LookAheadDepthE"></span><span id="_CPPv2N19mfxExtCodingOption214LookAheadDepthE"></span><span id="mfxExtCodingOption2::LookAheadDepth__mfxU16"></span><span class="target" id="structmfx_ext_coding_option2_1a500e80cfa77bca0278d8d4a2873256a9"></span><a class="reference internal" href="VPL_ref_types.html#_CPPv46mfxU16" title="mfxU16"><span class="n"><span class="pre">mfxU16</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LookAheadDepth</span></span></span><a class="headerlink" href="#_CPPv4N19mfxExtCodingOption214LookAheadDepthE" title="Permalink to this definition">#</a><br /></dt>
-<dd><p>Specifies the depth of the look ahead rate control algorithm. The depth value is the number of frames that the encoder analyzes before encoding. Values are in the 10 to 100 range, inclusive. To instruct the encoder to use the default value the application should zero this field. </p>
+<dd><p>Specifies the depth of the look ahead rate control algorithm. The depth value is the number of frames that the encoder analyzes before encoding. Non-zero values are clipped to a minimum of 8 and a maximum dynamically adjusted from 127 based on encoder configurations such as AsyncDepth and GopRefDist. To disable look ahead, the application should set this field to 0. </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -4417,7 +4417,7 @@ Prediction directions for 16x16 blocks: <ul class="simple">
 <dl class="cpp struct">
 <dt class="sig sig-object cpp" id="_CPPv422mfxExtEncPreProcessing">
 <span id="_CPPv322mfxExtEncPreProcessing"></span><span id="_CPPv222mfxExtEncPreProcessing"></span><span id="mfxExtEncPreProcessing"></span><span class="target" id="structmfx_ext_enc_pre_processing"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mfxExtEncPreProcessing</span></span></span><a class="headerlink" href="#_CPPv422mfxExtEncPreProcessing" title="Permalink to this definition">#</a><br /></dt>
-<dd><p>The structure is used to configure encoder pre-processing presets (temporal filter) applied before encoding. </p>
+<dd><p>The structure is used to configure encoder pre-processing presets (temporal filter and block QP) applied before encoding. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
 <dl class="cpp var">
@@ -4433,8 +4433,14 @@ Prediction directions for 16x16 blocks: <ul class="simple">
 </dd></dl>
 
 <dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N22mfxExtEncPreProcessing7BQLevelE">
+<span id="_CPPv3N22mfxExtEncPreProcessing7BQLevelE"></span><span id="_CPPv2N22mfxExtEncPreProcessing7BQLevelE"></span><span id="mfxExtEncPreProcessing::BQLevel__mfxU16"></span><span class="target" id="structmfx_ext_enc_pre_processing_1a434689920dae6ffb8c589d63688f69eb"></span><a class="reference internal" href="VPL_ref_types.html#_CPPv46mfxU16" title="mfxU16"><span class="n"><span class="pre">mfxU16</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BQLevel</span></span></span><a class="headerlink" href="#_CPPv4N22mfxExtEncPreProcessing7BQLevelE" title="Permalink to this definition">#</a><br /></dt>
+<dd><p>Block QP (BQ) preset level. Value range of 0 to 4 (inclusive). Zero means the filter is disabled; values from 1 to 4 represent the filtering level, where a higher value yields better encoding quality at the cost of increased latency, which may vary across platform configurations. This feature is not supported in constant QP mode (CQP), or when reference frames are managed by the external application. TFLevel and BQLevel can be set independently. When both are non-zero, the resources shared by the two features (such as the reference frames used for pre-processing) are allocated according to the higher of the two levels, i.e. max(TFLevel, BQLevel). </p>
+</dd></dl>
+
+<dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N22mfxExtEncPreProcessing8reservedE">
-<span id="_CPPv3N22mfxExtEncPreProcessing8reservedE"></span><span id="_CPPv2N22mfxExtEncPreProcessing8reservedE"></span><span id="mfxExtEncPreProcessing::reserved__mfxU16A"></span><span class="target" id="structmfx_ext_enc_pre_processing_1a527a9c879feca48017adf806b94a1262"></span><a class="reference internal" href="VPL_ref_types.html#_CPPv46mfxU16" title="mfxU16"><span class="n"><span class="pre">mfxU16</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reserved</span></span></span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">27</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N22mfxExtEncPreProcessing8reservedE" title="Permalink to this definition">#</a><br /></dt>
+<span id="_CPPv3N22mfxExtEncPreProcessing8reservedE"></span><span id="_CPPv2N22mfxExtEncPreProcessing8reservedE"></span><span id="mfxExtEncPreProcessing::reserved__mfxU16A"></span><span class="target" id="structmfx_ext_enc_pre_processing_1ad95880521dbe118614f3b0f290f2b765"></span><a class="reference internal" href="VPL_ref_types.html#_CPPv46mfxU16" title="mfxU16"><span class="n"><span class="pre">mfxU16</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reserved</span></span></span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">26</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N22mfxExtEncPreProcessing8reservedE" title="Permalink to this definition">#</a><br /></dt>
 <dd><p>Reserved for future use. </p>
 </dd></dl>
 

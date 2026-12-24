@@ -774,16 +774,27 @@ document.write(`
 <p>For H.264, see Annex E of the ISO/IEC 14496-10 specification for the definition of these parameters.</p>
 <p>For MPEG-2, see section 6.3.6 of the ITU* H.262 specification for the definition of these parameters. The field VideoFullRange is ignored.</p>
 <p>For VC-1, see section 6.1.14.5 of the SMPTE* 421M specification. The fields VideoFormat and VideoFullRange are ignored.</p>
+<p>
+For RGB input encoding, the Header.BufferId selects what the structure describes: <ul class="simple">
+<li><p>MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN - The RGB input surface. Only VideoFullRange is used. The default is full range. </p></li>
+<li><p>MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT - The encoded output. VideoFullRange, ColourDescriptionPresent, ColourPrimaries, TransferCharacteristics, and MatrixCoefficients are used. The default is studio range. </p></li>
+<li><p>MFX_EXTBUFF_VIDEO_SIGNAL_INFO - The encoded output, same as MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT. The input is treated as full range. Provided for backward compatibility.</p></li>
+</ul>
+</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>If ColourDescriptionPresent is zero, the color description information (including ColourPrimaries, TransferCharacteristics, and MatrixCoefficients) does not present in the bitstream. </p>
+<p>If ColourDescriptionPresent is zero, the color description information (including ColourPrimaries, TransferCharacteristics, and MatrixCoefficients) does not present in the bitstream.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN and MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT must be attached together, or MFX_EXTBUFF_VIDEO_SIGNAL_INFO must be attached alone. Other combinations are rejected. </p>
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N21mfxExtVideoSignalInfo6HeaderE">
 <span id="_CPPv3N21mfxExtVideoSignalInfo6HeaderE"></span><span id="_CPPv2N21mfxExtVideoSignalInfo6HeaderE"></span><span id="mfxExtVideoSignalInfo::Header__mfxExtBuffer"></span><span class="target" id="structmfx_ext_video_signal_info_1a58f534b2295fdebb623b3dff527f93fe"></span><a class="reference internal" href="VPL_structs_type.html#_CPPv412mfxExtBuffer" title="mfxExtBuffer"><span class="n"><span class="pre">mfxExtBuffer</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Header</span></span></span><a class="headerlink" href="#_CPPv4N21mfxExtVideoSignalInfo6HeaderE" title="Permalink to this definition">#</a><br /></dt>
-<dd><p>Extension buffer header. Header.BufferId must be equal to MFX_EXTBUFF_VIDEO_SIGNAL_INFO. </p>
+<dd><p>Extension buffer header. Header.BufferId must be one of MFX_EXTBUFF_VIDEO_SIGNAL_INFO, MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN or MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT. </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -794,7 +805,8 @@ document.write(`
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N21mfxExtVideoSignalInfo14VideoFullRangeE">
 <span id="_CPPv3N21mfxExtVideoSignalInfo14VideoFullRangeE"></span><span id="_CPPv2N21mfxExtVideoSignalInfo14VideoFullRangeE"></span><span id="mfxExtVideoSignalInfo::VideoFullRange__mfxU16"></span><span class="target" id="structmfx_ext_video_signal_info_1a457cdda4afa71258530a837f03cfe8bd"></span><a class="reference internal" href="VPL_ref_types.html#_CPPv46mfxU16" title="mfxU16"><span class="n"><span class="pre">mfxU16</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">VideoFullRange</span></span></span><a class="headerlink" href="#_CPPv4N21mfxExtVideoSignalInfo14VideoFullRangeE" title="Permalink to this definition">#</a><br /></dt>
-<dd></dd></dl>
+<dd><p>Sample value range: 0 for studio (limited) range, 1 for full range. </p>
+</dd></dl>
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N21mfxExtVideoSignalInfo24ColourDescriptionPresentE">

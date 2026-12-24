@@ -366,6 +366,7 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-18">Version 2.18</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-17">Version 2.17</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-16">Version 2.16</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-15">Version 2.15</a></li>
@@ -397,25 +398,52 @@ document.write(`
 <p>This section describes the API evolution from version to version.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#version-2-17" id="id1">Version 2.17</a></p></li>
-<li><p><a class="reference internal" href="#version-2-16" id="id2">Version 2.16</a></p></li>
-<li><p><a class="reference internal" href="#version-2-15" id="id3">Version 2.15</a></p></li>
-<li><p><a class="reference internal" href="#version-2-14" id="id4">Version 2.14</a></p></li>
-<li><p><a class="reference internal" href="#version-2-13" id="id5">Version 2.13</a></p></li>
-<li><p><a class="reference internal" href="#version-2-12" id="id6">Version 2.12</a></p></li>
-<li><p><a class="reference internal" href="#version-2-11" id="id7">Version 2.11</a></p></li>
-<li><p><a class="reference internal" href="#version-2-10" id="id8">Version 2.10</a></p></li>
-<li><p><a class="reference internal" href="#version-2-9" id="id9">Version 2.9</a></p></li>
-<li><p><a class="reference internal" href="#version-2-8" id="id10">Version 2.8</a></p></li>
-<li><p><a class="reference internal" href="#version-2-7" id="id11">Version 2.7</a></p></li>
-<li><p><a class="reference internal" href="#version-2-6" id="id12">Version 2.6</a></p></li>
-<li><p><a class="reference internal" href="#version-2-5" id="id13">Version 2.5</a></p></li>
-<li><p><a class="reference internal" href="#version-2-4" id="id14">Version 2.4</a></p></li>
-<li><p><a class="reference internal" href="#version-2-3" id="id15">Version 2.3</a></p></li>
+<li><p><a class="reference internal" href="#version-2-18" id="id1">Version 2.18</a></p></li>
+<li><p><a class="reference internal" href="#version-2-17" id="id2">Version 2.17</a></p></li>
+<li><p><a class="reference internal" href="#version-2-16" id="id3">Version 2.16</a></p></li>
+<li><p><a class="reference internal" href="#version-2-15" id="id4">Version 2.15</a></p></li>
+<li><p><a class="reference internal" href="#version-2-14" id="id5">Version 2.14</a></p></li>
+<li><p><a class="reference internal" href="#version-2-13" id="id6">Version 2.13</a></p></li>
+<li><p><a class="reference internal" href="#version-2-12" id="id7">Version 2.12</a></p></li>
+<li><p><a class="reference internal" href="#version-2-11" id="id8">Version 2.11</a></p></li>
+<li><p><a class="reference internal" href="#version-2-10" id="id9">Version 2.10</a></p></li>
+<li><p><a class="reference internal" href="#version-2-9" id="id10">Version 2.9</a></p></li>
+<li><p><a class="reference internal" href="#version-2-8" id="id11">Version 2.8</a></p></li>
+<li><p><a class="reference internal" href="#version-2-7" id="id12">Version 2.7</a></p></li>
+<li><p><a class="reference internal" href="#version-2-6" id="id13">Version 2.6</a></p></li>
+<li><p><a class="reference internal" href="#version-2-5" id="id14">Version 2.5</a></p></li>
+<li><p><a class="reference internal" href="#version-2-4" id="id15">Version 2.4</a></p></li>
+<li><p><a class="reference internal" href="#version-2-3" id="id16">Version 2.3</a></p></li>
 </ul>
 </nav>
+<section id="version-2-18">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Version 2.18</a><a class="headerlink" href="#version-2-18" title="Permalink to this heading">#</a></h2>
+<p>New in this release:</p>
+<ul>
+<li><p>Experimental API: added <a class="reference internal" href="API_ref/VPL_structs_vpp.html#_CPPv4N14mfxExtVPP3DLut10LutUpdatedE" title="mfxExtVPP3DLut::LutUpdated"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxExtVPP3DLut::LutUpdated</span></code></a> to allow the application to signal per-frame whether the 3DLUT content has changed, enabling skip optimization.</p></li>
+<li><p>Experimental API: added <a class="reference internal" href="API_ref/VPL_structs_vpp.html#_CPPv4N29mfxExtVPPAIFrameInterpolation13TimestepCountE" title="mfxExtVPPAIFrameInterpolation::TimestepCount"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxExtVPPAIFrameInterpolation::TimestepCount</span></code></a> and <a class="reference internal" href="API_ref/VPL_structs_vpp.html#_CPPv4N29mfxExtVPPAIFrameInterpolation10pTimestepsE" title="mfxExtVPPAIFrameInterpolation::pTimesteps"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxExtVPPAIFrameInterpolation::pTimesteps</span></code></a> to configure the normalized timestamps of interpolated frames at initialization or per input frame pair.</p></li>
+<li><p>Experimental API: added XPU-specific AI super resolution algorithms:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><a class="reference internal" href="API_ref/VPL_enums.html#_CPPv4N29mfxAISuperResolutionAlgorithm43MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEEDE" title="MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEED"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_SPEED</span></code></a></p></li>
+<li><p><a class="reference internal" href="API_ref/VPL_enums.html#_CPPv4N29mfxAISuperResolutionAlgorithm45MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITYE" title="MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITY"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_AI_SUPER_RESOLUTION_ALGORITHM_XPU_QUALITY</span></code></a></p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>Experimental API: added <a class="reference internal" href="API_ref/VPL_structs_encode.html#_CPPv4N22mfxExtEncPreProcessing7BQLevelE" title="mfxExtEncPreProcessing::BQLevel"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxExtEncPreProcessing::BQLevel</span></code></a> to configure encoder block qp preset applied before encoding.</p></li>
+<li><p>Added <a class="reference internal" href="API_ref/VPL_enums.html#_CPPv425MFX_TRANSFERMATRIX_BT2020" title="MFX_TRANSFERMATRIX_BT2020"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_TRANSFERMATRIX_BT2020</span></code></a> to the TransferMatrix enumerator.</p></li>
+<li><p>Updated the description of <a class="reference internal" href="API_ref/VPL_structs_cross_component.html#_CPPv421mfxExtVideoSignalInfo" title="mfxExtVideoSignalInfo"><code class="xref cpp cpp-struct docutils literal notranslate"><span class="pre">mfxExtVideoSignalInfo</span></code></a>, <a class="reference internal" href="API_ref/VPL_enums.html#_CPPv432MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN" title="MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_EXTBUFF_VIDEO_SIGNAL_INFO_IN</span></code></a> and
+<a class="reference internal" href="API_ref/VPL_enums.html#_CPPv433MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT" title="MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_EXTBUFF_VIDEO_SIGNAL_INFO_OUT</span></code></a> to describe input and output color range control for RGB input encoding.</p></li>
+<li><p>Updated the description of <a class="reference internal" href="API_ref/VPL_structs_encode.html#_CPPv4N19mfxExtCodingOption214LookAheadDepthE" title="mfxExtCodingOption2::LookAheadDepth"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxExtCodingOption2::LookAheadDepth</span></code></a> to describe the supported value range and how to disable look ahead.</p></li>
+<li><p>Experimental API: added new members to <a class="reference internal" href="API_ref/VPL_structs_memory.html#_CPPv421mfxSurfaceVulkanImg2D" title="mfxSurfaceVulkanImg2D"><code class="xref cpp cpp-struct docutils literal notranslate"><span class="pre">mfxSurfaceVulkanImg2D</span></code></a> and <a class="reference internal" href="API_ref/VPL_structs_memory.html#_CPPv441mfxExtSurfaceVulkanImg2DExportDescription" title="mfxExtSurfaceVulkanImg2DExportDescription"><code class="xref cpp cpp-struct docutils literal notranslate"><span class="pre">mfxExtSurfaceVulkanImg2DExportDescription</span></code></a>
+to describe the shared Vulkan image, the image hand-over between the application and the runtime, and the Vulkan device.
+This experimental API has changed from earlier definitions, so code using these structures must be recompiled:
+<a class="reference internal" href="API_ref/VPL_structs_memory.html#_CPPv4N18mfxMemoryInterface18ImportFrameSurfaceE" title="mfxMemoryInterface::ImportFrameSurface"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxMemoryInterface::ImportFrameSurface</span></code></a> rejects a Vulkan surface whose <a class="reference internal" href="API_ref/VPL_structs_memory.html#_CPPv4N16mfxSurfaceHeader10StructSizeE" title="mfxSurfaceHeader::StructSize"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxSurfaceHeader::StructSize</span></code></a>
+is not <code class="docutils literal notranslate"><span class="pre">sizeof(mfxSurfaceVulkanImg2D)</span></code>.</p></li>
+</ul>
+</section>
 <section id="version-2-17">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">Version 2.17</a><a class="headerlink" href="#version-2-17" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Version 2.17</a><a class="headerlink" href="#version-2-17" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Experimental API: added new function <a class="reference internal" href="API_ref/VPL_structs_memory.html#_CPPv4N18mfxMemoryInterface18GetBitstreamBufferE" title="mfxMemoryInterface::GetBitstreamBuffer"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxMemoryInterface::GetBitstreamBuffer</span></code></a> and enumerator <a class="reference internal" href="API_ref/VPL_enums.html#_CPPv429MFX_BITSTREAM_IN_VIDEO_MEMORY" title="MFX_BITSTREAM_IN_VIDEO_MEMORY"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_BITSTREAM_IN_VIDEO_MEMORY</span></code></a> for accessing the bitstream buffer in video memory.</p></li>
@@ -474,7 +502,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-16">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">Version 2.16</a><a class="headerlink" href="#version-2-16" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Version 2.16</a><a class="headerlink" href="#version-2-16" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Updated the description of FourCC RGB format to clarify the format layout and mapping information:</p>
@@ -493,7 +521,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-15">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Version 2.15</a><a class="headerlink" href="#version-2-15" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Version 2.15</a><a class="headerlink" href="#version-2-15" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Experimental API: Introduced property-based capabilities query for the implementation description:</p>
@@ -529,7 +557,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-14">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">Version 2.14</a><a class="headerlink" href="#version-2-14" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Version 2.14</a><a class="headerlink" href="#version-2-14" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Added decode HEVC level8.5 (general_level_idc=255) support:</p>
@@ -570,7 +598,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-13">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Version 2.13</a><a class="headerlink" href="#version-2-13" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Version 2.13</a><a class="headerlink" href="#version-2-13" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Moved to production API:</p>
@@ -599,7 +627,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-12">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">Version 2.12</a><a class="headerlink" href="#version-2-12" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Version 2.12</a><a class="headerlink" href="#version-2-12" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Experimental API: Added new structures and enumerated types for importing and exporting surfaces:</p>
@@ -631,7 +659,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-11">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">Version 2.11</a><a class="headerlink" href="#version-2-11" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Version 2.11</a><a class="headerlink" href="#version-2-11" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Experimental API: introduced <a class="reference internal" href="API_ref/VPL_structs_encode.html#_CPPv427mfxExtAV1ScreenContentTools" title="mfxExtAV1ScreenContentTools"><code class="xref cpp cpp-struct docutils literal notranslate"><span class="pre">mfxExtAV1ScreenContentTools</span></code></a> to support screen content tools setting for encoder.</p></li>
@@ -668,7 +696,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-10">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">Version 2.10</a><a class="headerlink" href="#version-2-10" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Version 2.10</a><a class="headerlink" href="#version-2-10" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>Experimental API: introduced <a class="reference internal" href="API_ref/VPL_enums.html#_CPPv423MFX_CORRUPTION_HW_RESET" title="MFX_CORRUPTION_HW_RESET"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_CORRUPTION_HW_RESET</span></code></a> to support media reset info report.</p></li>
@@ -738,7 +766,7 @@ document.write(`
 </ul>
 </section>
 <section id="version-2-9">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">Version 2.9</a><a class="headerlink" href="#version-2-9" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">Version 2.9</a><a class="headerlink" href="#version-2-9" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul class="simple">
 <li><p>Deprecated <a class="reference internal" href="API_ref/VPL_structs_encode.html#_CPPv4N19mfxExtCodingOption212BitrateLimitE" title="mfxExtCodingOption2::BitrateLimit"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxExtCodingOption2::BitrateLimit</span></code></a>.</p></li>
@@ -758,7 +786,7 @@ Applications should use the process described in <a class="reference internal" h
 </ul>
 </section>
 <section id="version-2-8">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">Version 2.8</a><a class="headerlink" href="#version-2-8" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">Version 2.8</a><a class="headerlink" href="#version-2-8" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul class="simple">
 <li><p>Introduced <a class="reference internal" href="API_ref/VPL_enums.html#_CPPv418MFX_FOURCC_ABGR16F" title="MFX_FOURCC_ABGR16F"><code class="xref cpp cpp-enumerator docutils literal notranslate"><span class="pre">MFX_FOURCC_ABGR16F</span></code></a> FourCC for 16-bit float point (per channel) 4:4:4 ABGR format.</p></li>
@@ -779,7 +807,7 @@ Applications should use the process described in <a class="reference internal" h
 </ul>
 </section>
 <section id="version-2-7">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">Version 2.7</a><a class="headerlink" href="#version-2-7" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">Version 2.7</a><a class="headerlink" href="#version-2-7" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p><a class="reference internal" href="API_ref/VPL_structs_vpp.html#_CPPv4N16mfxExtVppAuxData13RepeatedFrameE" title="mfxExtVppAuxData::RepeatedFrame"><code class="xref cpp cpp-member docutils literal notranslate"><span class="pre">mfxExtVppAuxData::RepeatedFrame</span></code></a> flag is actual again and returned back from deprecation state.</p></li>
@@ -813,7 +841,7 @@ library can call this callback.</p></li>
 </ul>
 </section>
 <section id="version-2-6">
-<h2><a class="toc-backref" href="#id12" role="doc-backlink">Version 2.6</a><a class="headerlink" href="#version-2-6" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">Version 2.6</a><a class="headerlink" href="#version-2-6" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul>
 <li><p>New development practice to treat some new API features as experimental was introduced.
@@ -844,7 +872,7 @@ All new experimental API is wrapped with ONE_EXPERIMENTAL macro.</p></li>
 </ul>
 </section>
 <section id="version-2-5">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink">Version 2.5</a><a class="headerlink" href="#version-2-5" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">Version 2.5</a><a class="headerlink" href="#version-2-5" title="Permalink to this heading">#</a></h2>
 <p>New in this release:</p>
 <ul class="simple">
 <li><p>Added mfxMediaAdapterType to capability reporting.</p></li>
@@ -874,7 +902,7 @@ functions GetSurfaceForXXX expired.</p></li>
 </ul>
 </section>
 <section id="version-2-4">
-<h2><a class="toc-backref" href="#id14" role="doc-backlink">Version 2.4</a><a class="headerlink" href="#version-2-4" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">Version 2.4</a><a class="headerlink" href="#version-2-4" title="Permalink to this heading">#</a></h2>
 <ul class="simple">
 <li><p>Added ability to retrieve path to the shared library with the implementation.</p></li>
 <li><p>Added 3DLUT (Three-Dimensional Look Up Table) filter in VPP.</p></li>
@@ -886,7 +914,7 @@ functions GetSurfaceForXXX expired.</p></li>
 </ul>
 </section>
 <section id="version-2-3">
-<h2><a class="toc-backref" href="#id15" role="doc-backlink">Version 2.3</a><a class="headerlink" href="#version-2-3" title="Permalink to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">Version 2.3</a><a class="headerlink" href="#version-2-3" title="Permalink to this heading">#</a></h2>
 <ul>
 <li><p>Encoding in Hyper mode.</p></li>
 <li><p>New product names for platforms:</p>
@@ -942,6 +970,7 @@ MFXInitEx functions definition.</p></li>
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-18">Version 2.18</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-17">Version 2.17</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-16">Version 2.16</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-2-15">Version 2.15</a></li>
