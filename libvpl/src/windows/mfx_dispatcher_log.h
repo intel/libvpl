@@ -38,7 +38,7 @@ enum { DL_EVENT_START = 1, DL_EVENT_STOP, DL_EVENT_MSG };
 #if defined(MFX_DISPATCHER_LOG)
 
     //---------------------------setup section------------------------
-    //using of formating instead of variadic macro with NULL end,
+    //using of formatting instead of variadic macro with NULL end,
     //leads to more flexibility in format, however constructing string
     //with vsprintf_s is a time wasting
     #define DISPATCHER_LOG_USE_FORMATING 1
@@ -61,7 +61,7 @@ enum { DL_EVENT_START = 1, DL_EVENT_STOP, DL_EVENT_MSG };
     #include <stdarg.h>
     #include <stdio.h>
 
-//callback interface for intercept logging messages
+//callback interface for intercepting logging messages
 class IMsgHandler {
 public:
     virtual ~IMsgHandler() {}
@@ -77,7 +77,7 @@ public:
             }
     #else
         #define DISPATCHER_LOG_VA_ARGS(...) wrt.Write(__VA_ARGS__, NULL)
-        //WARNING: don't use types that occupy more that 4 bytes in memory
+        //WARNING: don't use types that occupy more than 4 bytes in memory
         //WARNING: don't use %s in format specifier
         #define DISPATCHER_LOG(lvl, opcode, str)              \
             {                                                 \
@@ -122,8 +122,8 @@ public:
     }
 
 private:
-    //if obj == NULL, then it load
-    //if obj != NULL then it store obj
+    //if obj == NULL, then it loads
+    //if obj != NULL then it stores obj
     inline static T *store_or_load(T *obj = NULL) {
         static std::unique_ptr<T> instance;
         if (NULL != obj) {

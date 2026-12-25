@@ -272,7 +272,7 @@ protected:
     //we may not use formatter in some cases described in dispatch_log macro
     //it significantly increases performance by eliminating any vsprintf operations
     bool m_bUseFormatter;
-    //consumer is attached, dispatcher trace to reduce formating overhead
+    //consumer is attached, dispatcher trace to reduce formatting overhead
     //submits event only if consumer attached
     bool m_bProviderEnable;
     REGHANDLE m_EventHandle;
