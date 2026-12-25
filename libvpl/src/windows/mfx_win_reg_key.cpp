@@ -41,7 +41,7 @@ bool WinRegKey::Open(HKEY hRootKey, const wchar_t *pSubKey, REGSAM samDesired) {
     // It makes possible to reopen the keys, using itself as a base.
     //
 
-    // try to the open registry key
+    // try to open the registry key
     lRes = RegOpenKeyExW(hRootKey, pSubKey, 0, samDesired, &hTemp);
     if (ERROR_SUCCESS != lRes) {
         DISPATCHER_LOG_OPERATION(SetLastError(lRes));
@@ -77,7 +77,7 @@ bool WinRegKey::QueryValueSize(const wchar_t *pValueName, DWORD type, LPDWORD pc
     lRes = RegQueryValueExW(m_hKey, pValueName, NULL, &keyType, 0, pcbData);
     if (ERROR_SUCCESS != lRes) {
         DISPATCHER_LOG_OPERATION(SetLastError(lRes));
-        TRACE_WINREG_ERROR("Querying \"%S\" : RegQueryValueExA()==0x%x\n",
+        TRACE_WINREG_ERROR("Querying \"%S\" : RegQueryValueExW()==0x%x\n",
                            pValueName,
                            GetLastError());
         return false;
@@ -99,7 +99,7 @@ bool WinRegKey::Query(const wchar_t *pValueName, DWORD type, LPBYTE pData, LPDWO
     lRes = RegQueryValueExW(m_hKey, pValueName, NULL, &keyType, pData, pcbData);
     if (ERROR_SUCCESS != lRes) {
         DISPATCHER_LOG_OPERATION(SetLastError(lRes));
-        TRACE_WINREG_ERROR("Querying \"%S\" : RegQueryValueExA()==0x%x\n",
+        TRACE_WINREG_ERROR("Querying \"%S\" : RegQueryValueExW()==0x%x\n",
                            pValueName,
                            GetLastError());
         return false;

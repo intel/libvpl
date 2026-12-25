@@ -85,7 +85,7 @@ enum eVideoFunc2 {
     eVideoFunc2Total
 };
 
-// declare max buffer length for regsitry key name
+// declare max buffer length for registry key name
 enum { MFX_MAX_REGISTRY_KEY_NAME = 256 };
 
 // declare the maximum DLL path

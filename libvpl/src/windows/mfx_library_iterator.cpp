@@ -276,7 +276,7 @@ mfxStatus MFXLibraryIterator::InitRegistry(int storageID) {
     bRes = m_baseRegKey.Open(rootHKey, rootDispPath, KEY_READ);
     if (false == bRes) {
         DISPATCHER_LOG_WRN(
-            (("Can't open %s\\%S : RegOpenKeyExA()==0x%x\n"),
+            (("Can't open %s\\%S : RegOpenKeyExW()==0x%x\n"),
              (MFX_LOCAL_MACHINE_KEY == storageID) ? ("HKEY_LOCAL_MACHINE") : ("HKEY_CURRENT_USER"),
              rootDispPath,
              GetLastError()))
@@ -387,7 +387,7 @@ mfxStatus MFXLibraryIterator::SelectDLLVersion(wchar_t *pPath,
         }
         else {
             DISPATCHER_LOG_WRN(
-                (("error querying %S : RegQueryValueExA()==0x%x\n"), pathKeyName, GetLastError()));
+                (("error querying %S : RegQueryValueExW()==0x%x\n"), pathKeyName, GetLastError()));
         }
         return MFX_ERR_NONE;
     }
@@ -410,7 +410,7 @@ mfxStatus MFXLibraryIterator::SelectDLLVersion(wchar_t *pPath,
         // query next value name
         enumRes = m_baseRegKey.EnumKey(index, subKeyName, &subKeyNameSize);
         if (!enumRes) {
-            DISPATCHER_LOG_WRN((("no more subkeys : RegEnumKeyExA()==0x%x\n"), GetLastError()))
+            DISPATCHER_LOG_WRN((("no more subkeys : RegEnumKeyExW()==0x%x\n"), GetLastError()))
         }
         else {
             DISPATCHER_LOG_INFO((("found subkey: %S\n"), subKeyName))
@@ -420,7 +420,7 @@ mfxStatus MFXLibraryIterator::SelectDLLVersion(wchar_t *pPath,
             // open the sub key
             bRes = subKey.Open(m_baseRegKey, subKeyName, KEY_READ);
             if (!bRes) {
-                DISPATCHER_LOG_WRN((("error opening key %S :RegOpenKeyExA()==0x%x\n"),
+                DISPATCHER_LOG_WRN((("error opening key %S :RegOpenKeyExW()==0x%x\n"),
                                     subKeyName,
                                     GetLastError()));
             }
@@ -438,7 +438,7 @@ mfxStatus MFXLibraryIterator::SelectDLLVersion(wchar_t *pPath,
                         DISPATCHER_LOG_INFO((("loaded %S : 0x%x\n"), vendorIDKeyName, vendorID));
                     }
                     else {
-                        DISPATCHER_LOG_WRN((("querying %S : RegQueryValueExA()==0x%x\n"),
+                        DISPATCHER_LOG_WRN((("querying %S : RegQueryValueExW()==0x%x\n"),
                                             vendorIDKeyName,
                                             GetLastError()));
                     }
@@ -453,7 +453,7 @@ mfxStatus MFXLibraryIterator::SelectDLLVersion(wchar_t *pPath,
                                 (("loaded %S : 0x%x\n"), deviceIDKeyName, deviceID));
                         }
                         else {
-                            DISPATCHER_LOG_WRN((("querying %S : RegQueryValueExA()==0x%x\n"),
+                            DISPATCHER_LOG_WRN((("querying %S : RegQueryValueExW()==0x%x\n"),
                                                 deviceIDKeyName,
                                                 GetLastError()));
                         }
@@ -468,7 +468,7 @@ mfxStatus MFXLibraryIterator::SelectDLLVersion(wchar_t *pPath,
                             DISPATCHER_LOG_INFO((("loaded %S : %d\n"), meritKeyName, merit));
                         }
                         else {
-                            DISPATCHER_LOG_WRN((("querying %S : RegQueryValueExA()==0x%x\n"),
+                            DISPATCHER_LOG_WRN((("querying %S : RegQueryValueExW()==0x%x\n"),
                                                 meritKeyName,
                                                 GetLastError()));
                         }
@@ -521,7 +521,7 @@ mfxStatus MFXLibraryIterator::SelectDLLVersion(wchar_t *pPath,
 
                         bRes = subKey.Query(pathKeyName, REG_SZ, (LPBYTE)tmpPath, &tmpPathSize);
                         if (!bRes) {
-                            DISPATCHER_LOG_WRN((("error querying %S : RegQueryValueExA()==0x%x\n"),
+                            DISPATCHER_LOG_WRN((("error querying %S : RegQueryValueExW()==0x%x\n"),
                                                 pathKeyName,
                                                 GetLastError()));
                         }
