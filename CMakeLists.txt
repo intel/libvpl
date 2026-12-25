@@ -5,7 +5,7 @@
 # ##############################################################################
 
 cmake_minimum_required(VERSION 3.13.0)
-if(MSVC)
+if(POLICY CMP0091 AND USE_MSVC_STATIC_RUNTIME)
   cmake_policy(SET CMP0091 NEW)
 endif()
 
